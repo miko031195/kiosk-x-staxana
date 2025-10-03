@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <title data-translate="page_title">Həkim Seçimi</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f7f9;
+            padding: 40px 20px 120px;
+        }
+        .big-back-button {
+            position: fixed; top: 25px; left: 25px; z-index: 2000;
+            padding: 15px 30px; font-size: 1.1rem; font-weight: 700;
+            color: #343a40; background-color: #fff; border: 2px solid #dee2e6;
+            border-radius: 50px; text-decoration: none; display: flex;
+            align-items: center; gap: 10px; box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        .big-back-button:hover {
+            transform: translateY(-3px); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+            background-color: #f8f9fa;
+        }
+        .big-back-button i { margin-right: 5px; }
+        .language-switcher {
+            text-align: right;
+            margin: 10px 20px 0 0;
+        }
+        .language-btn {
+            background: #f0f0f0;
+            border: 1px solid #007bff33;
+            color: #007bff;
+            border-radius: 6px;
+            padding: 6px 16px;
+            margin-left: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+        }
+        .language-btn.active {
+            background: #007bff;
+            color: #fff;
+        }
+        .center-logo {
+            width: 100vw; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            margin-top: 30px;
+            margin-bottom: 10px;
+        }
+        .main-container { max-width: 1300px; margin: 40px auto; text-align: center; }
+        .main-container h1 { font-size: 2.8rem; color: #2c3e50; margin-bottom: 20px; font-weight: 700; }
+        .main-container .subtitle { font-size: 1.2rem; color: #7f8c8d; margin-bottom: 50px; }
+        .doctors-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 35px; }
+        .doctor-card {
+            background: #fff; border-radius: 18px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            display: flex; flex-direction: column; transition: all 0.3s ease; overflow: hidden;
+            border: 3px solid transparent; position: relative; cursor: pointer;
+        }
+        .doctor-card.selected { border-color: #007bff; transform: translateY(-5px); box-shadow: 0 15px 45px rgba(0, 123, 255, 0.2); }
+        .card-icons { position: absolute; top: 15px; right: 15px; display: flex; align-items: center; gap: 10px; z-index: 5; }
+        .tooltip-container { position: relative; display: inline-block; }
+        .tooltip-text { visibility: hidden; width: 160px; background-color: #555; color: #fff; text-align: center; border-radius: 6px; padding: 5px 0; position: absolute; z-index: 1; bottom: 125%; left: 50%; margin-left: -80px; opacity: 0; transition: opacity 0.3s; font-size: 0.85rem; }
+        .tooltip-text::after { content: ""; position: absolute; top: 100%; left: 50%; margin-left: -5px; border-width: 5px; border-style: solid; border-color: #555 transparent transparent transparent; }
+        .tooltip-container:hover .tooltip-text { visibility: visible; opacity: 1; }
+        .info-icon { font-size: 1.6rem; color: #adb5bd; transition: color 0.2s; }
+        .info-icon:hover { color: #007bff; }
+        .selection-tick { display: none; font-size: 2rem; color: #007bff; }
+        .doctor-card.selected .selection-tick { display: block; }
+        .card-top { padding: 30px 25px; text-align: center; }
+        .doctor-image { width: 120px; height: 120px; border-radius: 50%; overflow: hidden; margin: 0 auto 20px; border: 6px solid #eef1f5; }
+        .doctor-image img { width: 100%; height: 100%; object-fit: cover; }
+        .doctor-name { font-size: 1.5rem; font-weight: 600; color: #2c3e50; margin-bottom: 5px; }
+        .doctor-specialty { font-size: 1.05rem; font-weight: 500; color: #007bff; }
+        .card-bottom { margin-top: auto; padding: 20px 25px; border-top: 1px solid #eef1f5; background-color: #fcfdfe; }
+        .doctor-price { font-size: 1.4rem; font-weight: 700; color: #28a745; }
+        .selection-footer { display: none; position: fixed; bottom: 0; left: 0; width: 100%; background: #fff; padding: 15px 40px; box-shadow: 0 -5px 20px rgba(0,0,0,0.1); align-items: center; justify-content: space-between; z-index: 1500; }
+        .selection-info { font-size: 1.2rem; font-weight: 600; color: #2c3e50; }
+        .selection-info span { color: #007bff; }
+        .total-amount { text-align: center; flex-grow: 1; }
+        .total-label { font-size: 0.9rem; color: #6c757d; margin-bottom: 5px; }
+        .total-value { font-size: 1.8rem; font-weight: 700; color: #2c3e50; }
+        .footer-btn-continue { border: none; padding: 12px 30px; font-size: 1.1rem; font-weight: 600; border-radius: 50px; cursor: pointer; background-color: #28a745; color: white; transition: background-color 0.2s; }
+        .footer-btn-continue:hover { background-color: #218838; }
+        .modal-overlay { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.6); backdrop-filter: blur(5px); }
+        .modal-content { background-color: #fefefe; margin: 8% auto; padding: 40px; border-radius: 15px; width: 90%; max-width: 700px; position: relative; animation: slideDown 0.4s ease-out; }
+        @keyframes slideDown { from { transform: translateY(-50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .close-button { color: #aaa; position: absolute; top: 15px; right: 25px; font-size: 28px; font-weight: bold; cursor: pointer; }
+        .close-button:hover { color: black; }
+        .modal-header { display: flex; align-items: center; margin-bottom: 30px; }
+        .modal-header .doctor-image { margin: 0 20px 0 0; width: 100px; height: 100px; }
+        .modal-header-info h2 { font-size: 1.8rem; color: #2c3e50; }
+        .modal-header-info p { font-size: 1.2rem; color: #007bff; }
+        .modal-body h3 { font-size: 1.3rem; color: #333; border-bottom: 2px solid #007bff; padding-bottom: 8px; margin-bottom: 15px; margin-top: 20px; }
+        .modal-body ul { list-style-type: none; padding-left: 5px; }
+        .modal-body ul li { margin-bottom: 10px; color: #555; display: flex; align-items: flex-start; }
+        .modal-body ul i { margin-right: 10px; color: #007bff; margin-top: 4px; }
+    </style>
+</head>
+<body>
+    <div class="language-switcher">
+        <button class="language-btn" data-language-switch="az">AZ</button>
+        <button class="language-btn" data-language-switch="en">EN</button>
+        <button class="language-btn" data-language-switch="ru">RU</button>
+    </div>
+    <div class="center-logo">
+        <img src="images.png" alt="Xəstəxana Logo" style="height: 80px;">
+    </div>
+    <a href="self-pay-options.html" class="big-back-button"><i class="fas fa-arrow-left"></i> <span data-translate="back">Geri Qayıt</span></a>
+    <div class="main-container">
+        <h1 data-translate="page_title">Həkim Seçimi</h1>
+        <p class="subtitle" data-translate="subtitle">Qəbuluna yazılmaq istədiyiniz bir və ya bir neçə həkimi seçin.</p>
+        <div class="doctors-grid">
+            <div class="doctor-card" onclick="toggleDoctorSelection(this, 'leyla-aliyeva', 'Dr. Leyla Əliyeva', 70)">
+                <div class="card-icons">
+                    <div class="tooltip-container">
+                        <div class="info-icon" onclick="openModal('modal-leyla-aliyeva', event)"><i class="fas fa-info-circle"></i></div>
+                        <span class="tooltip-text">Həkim haqqında məlumat</span>
+                    </div>
+                    <div class="selection-tick"><i class="fas fa-check-circle"></i></div>
+                </div>
+                <div class="card-top">
+                    <div class="doctor-image"><img src="images/doctors/doctor1.png" onerror="this.src='https://i.pravatar.cc/150?u=1'"></div>
+                    <h2 class="doctor-name">Dr. Leyla Əliyeva</h2>
+                    <p class="doctor-specialty" data-translate="kardioloq">Kardioloq</p>
+                </div>
+                <div class="card-bottom"><div class="doctor-price">70 AZN</div></div>
+            </div>
+            <div class="doctor-card" onclick="toggleDoctorSelection(this, 'anar-mammadov', 'Dr. Anar Məmmədov', 50)">
+                <div class="card-icons">
+                    <div class="tooltip-container">
+                        <div class="info-icon" onclick="openModal('modal-anar-mammadov', event)"><i class="fas fa-info-circle"></i></div>
+                        <span class="tooltip-text">Həkim haqqında məlumat</span>
+                    </div>
+                    <div class="selection-tick"><i class="fas fa-check-circle"></i></div>
+                </div>
+                <div class="card-top">
+                    <div class="doctor-image"><img src="images/doctors/doctor2.png" onerror="this.src='https://i.pravatar.cc/150?u=2'"></div>
+                    <h2 class="doctor-name">Dr. Anar Məmmədov</h2>
+                    <p class="doctor-specialty" data-translate="terapevt">Terapevt</p>
+                </div>
+                <div class="card-bottom"><div class="doctor-price">50 AZN</div></div>
+            </div>
+            <div class="doctor-card" onclick="toggleDoctorSelection(this, 'gunel-huseynova', 'Dr. Günel Hüseynova', 60)">
+                <div class="card-icons">
+                     <div class="tooltip-container">
+                        <div class="info-icon" onclick="openModal('modal-gunel-huseynova', event)"><i class="fas fa-info-circle"></i></div>
+                        <span class="tooltip-text">Həkim haqqında məlumat</span>
+                    </div>
+                    <div class="selection-tick"><i class="fas fa-check-circle"></i></div>
+                </div>
+                <div class="card-top">
+                    <div class="doctor-image"><img src="images/doctors/doctor3.png" onerror="this.src='https://i.pravatar.cc/150?u=3'"></div>
+                    <h2 class="doctor-name">Dr. Günel Hüseynova</h2>
+                    <p class="doctor-specialty" data-translate="pediatr">Pediatr</p>
+                </div>
+                <div class="card-bottom"><div class="doctor-price">60 AZN</div></div>
+            </div>
+            <div class="doctor-card" onclick="toggleDoctorSelection(this, 'ramin-quliyev', 'Dr. Ramin Quliyev', 80)">
+                 <div class="card-icons">
+                    <div class="tooltip-container">
+                        <div class="info-icon" onclick="openModal('modal-ramin-quliyev', event)"><i class="fas fa-info-circle"></i></div>
+                        <span class="tooltip-text">Həkim haqqında məlumat</span>
+                    </div>
+                    <div class="selection-tick"><i class="fas fa-check-circle"></i></div>
+                </div>
+                 <div class="card-top">
+                    <div class="doctor-image"><img src="images/doctors/doctor4.png" onerror="this.src='https://i.pravatar.cc/150?u=4'"></div>
+                    <h2 class="doctor-name">Dr. Ramin Quliyev</h2>
+                    <p class="doctor-specialty" data-translate="cerrah">Cərrah</p>
+                </div>
+                 <div class="card-bottom"><div class="doctor-price">80 AZN</div></div>
+            </div>
+            <div class="doctor-card" onclick="toggleDoctorSelection(this, 'ayten-sadiqova', 'Dr. Aytən Sadıqova', 65)">
+                 <div class="card-icons">
+                    <div class="tooltip-container">
+                        <div class="info-icon" onclick="openModal('modal-ayten-sadiqova', event)"><i class="fas fa-info-circle"></i></div>
+                        <span class="tooltip-text">Həkim haqqında məlumat</span>
+                    </div>
+                    <div class="selection-tick"><i class="fas fa-check-circle"></i></div>
+                </div>
+                 <div class="card-top">
+                    <div class="doctor-image"><img src="images/doctors/doctor5.png" onerror="this.src='https://i.pravatar.cc/150?u=5'"></div>
+                    <h2 class="doctor-name">Dr. Aytən Sadıqova</h2>
+                    <p class="doctor-specialty" data-translate="endokrinoloq">Endokrinoloq</p>
+                </div>
+                 <div class="card-bottom"><div class="doctor-price">65 AZN</div></div>
+            </div>
+            <div class="doctor-card" onclick="toggleDoctorSelection(this, 'elvin-bagirov', 'Dr. Elvin Bağırov', 75)">
+                 <div class="card-icons">
+                    <div class="tooltip-container">
+                        <div class="info-icon" onclick="openModal('modal-elvin-bagirov', event)"><i class="fas fa-info-circle"></i></div>
+                        <span class="tooltip-text">Həkim haqqında məlumat</span>
+                    </div>
+                    <div class="selection-tick"><i class="fas fa-check-circle"></i></div>
+                </div>
+                 <div class="card-top">
+                    <div class="doctor-image"><img src="images/doctors/doctor6.png" onerror="this.src='https://i.pravatar.cc/150?u=6'"></div>
+                    <h2 class="doctor-name">Dr. Elvin Bağırov</h2>
+                    <p class="doctor-specialty" data-translate="nevroloq">Nevroloq</p>
+                </div>
+                 <div class="card-bottom"><div class="doctor-price">75 AZN</div></div>
+            </div>
+        </div>
+    </div>
+    <div class="selection-footer" id="selection-footer">
+        <div class="selection-info">
+            <span data-translate="selected">Seçildi:</span>
+            <span id="selected-count">0</span>
+            <span data-translate="doctor">həkim</span>
+        </div>
+        <div class="total-amount">
+            <div class="total-label" data-translate="total_amount">Yekun Məbləğ</div>
+            <div class="total-value" id="total-amount">0.00 AZN</div>
+        </div>
+        <button class="footer-btn-continue" id="continue-btn"><span data-translate="continue">Davam et</span></button>
+    </div>
+    <div id="modal-leyla-aliyeva" class="modal-overlay"><div class="modal-content"><span class="close-button" onclick="closeModal('modal-leyla-aliyeva')">&times;</span><div class="modal-header"><div class="doctor-image"><img src="images/doctors/doctor1.png" onerror="this.src='https://i.pravatar.cc/150?u=1'"></div><div class="modal-header-info"><h2>Dr. Leyla Əliyeva</h2><p>Kardioloq</p></div></div><div class="modal-body"><h3 data-translate="education">Təhsil:</h3><ul><li><i class="fas fa-graduation-cap"></i> <span data-translate="aztu">Azərbaycan Tibb Universiteti</span></li></ul><h3 data-translate="fields">Fəaliyyət Sahələri:</h3><ul><li><i class="fas fa-check"></i> <span data-translate="leyla_field1">Ürəyin işemik xəstəliyi</span></li><li><i class="fas fa-check"></i> <span data-translate="leyla_field2">Exokardioqrafiya</span></li><li><i class="fas fa-check"></i> <span data-translate="leyla_field3">Arterial hipertenziya</span></li></ul></div></div></div>
+    <div id="modal-anar-mammadov" class="modal-overlay"><div class="modal-content"><span class="close-button" onclick="closeModal('modal-anar-mammadov')">&times;</span><div class="modal-header"><div class="doctor-image"><img src="images/doctors/doctor2.png" onerror="this.src='https://i.pravatar.cc/150?u=2'"></div><div class="modal-header-info"><h2>Dr. Anar Məmmədov</h2><p>Terapevt</p></div></div><div class="modal-body"><h3 data-translate="education">Təhsil:</h3><ul><li><i class="fas fa-graduation-cap"></i> <span data-translate="baku_uni">Bakı Dövlət Universiteti</span></li></ul><h3 data-translate="fields">Fəaliyyət Sahələri:</h3><ul><li><i class="fas fa-check"></i> <span data-translate="anar_field1">Tənəffüs yolları infeksiyaları</span></li><li><i class="fas fa-check"></i> <span data-translate="anar_field2">Mədə-bağırsaq problemləri</span></li><li><i class="fas fa-check"></i> <span data-translate="anar_field3">Profilaktik müayinələr</span></li></ul></div></div></div>
+    <div id="modal-gunel-huseynova" class="modal-overlay"><div class="modal-content"><span class="close-button" onclick="closeModal('modal-gunel-huseynova')">&times;</span><div class="modal-header"><div class="doctor-image"><img src="images/doctors/doctor3.png" onerror="this.src='https://i.pravatar.cc/150?u=3'"></div><div class="modal-header-info"><h2>Dr. Günel Hüseynova</h2><p>Pediatr</p></div></div><div class="modal-body"><h3 data-translate="education">Təhsil:</h3><ul><li><i class="fas fa-graduation-cap"></i> <span data-translate="aztu">Azərbaycan Tibb Universiteti</span></li></ul><h3 data-translate="fields">Fəaliyyət Sahələri:</h3><ul><li><i class="fas fa-check"></i> <span data-translate="gunel_field1">Planlı peyvəndlənmə</span></li><li><i class="fas fa-check"></i> <span data-translate="gunel_field2">Neonatal baxış</span></li><li><i class="fas fa-check"></i> <span data-translate="gunel_field3">Uşaq xəstəliklərinin müalicəsi</span></li></ul></div></div></div>
+    <div id="modal-ramin-quliyev" class="modal-overlay"><div class="modal-content"><span class="close-button" onclick="closeModal('modal-ramin-quliyev')">&times;</span><div class="modal-header"><div class="doctor-image"><img src="images/doctors/doctor4.png" onerror="this.src='https://i.pravatar.cc/150?u=4'"></div><div class="modal-header-info"><h2>Dr. Ramin Quliyev</h2><p>Cərrah</p></div></div><div class="modal-body"><h3 data-translate="education">Təhsil:</h3><ul><li><i class="fas fa-graduation-cap"></i> <span data-translate="hacettepe">Hacettepe Universiteti (Türkiyə)</span></li></ul><h3 data-translate="fields">Fəaliyyət Sahələri:</h3><ul><li><i class="fas fa-check"></i> <span data-translate="ramin_field1">Laparoskopik cərrahiyyə</span></li><li><i class="fas fa-check"></i> <span data-translate="ramin_field2">Öd kisəsi və yırtıq əməliyyatları</span></li><li><i class="fas fa-check"></i> <span data-translate="ramin_field3">Təcili cərrahi müdaxilələr</span></li></ul></div></div></div>
+    <div id="modal-ayten-sadiqova" class="modal-overlay"><div class="modal-content"><span class="close-button" onclick="closeModal('modal-ayten-sadiqova')">&times;</span><div class="modal-header"><div class="doctor-image"><img src="images/doctors/doctor5.png" onerror="this.src='https://i.pravatar.cc/150?u=5'"></div><div class="modal-header-info"><h2>Dr. Aytən Sadıqova</h2><p>Endokrinoloq</p></div></div><div class="modal-body"><h3 data-translate="education">Təhsil:</h3><ul><li><i class="fas fa-graduation-cap"></i> <span data-translate="aztu">Azərbaycan Tibb Universiteti</span></li></ul><h3 data-translate="fields">Fəaliyyət Sahələri:</h3><ul><li><i class="fas fa-check"></i> <span data-translate="ayten_field1">Şəkərli diabetin müalicəsi</span></li><li><i class="fas fa-check"></i> <span data-translate="ayten_field2">Qalxanabənzər vəzi xəstəlikləri</span></li><li><i class="fas fa-check"></i> <span data-translate="ayten_field3">Metabolik sindrom</span></li></ul></div></div></div>
+    <div id="modal-elvin-bagirov" class="modal-overlay"><div class="modal-content"><span class="close-button" onclick="closeModal('modal-elvin-bagirov')">&times;</span><div class="modal-header"><div class="doctor-image"><img src="images/doctors/doctor6.png" onerror="this.src='https://i.pravatar.cc/150?u=6'"></div><div class="modal-header-info"><h2>Dr. Elvin Bağırov</h2><p>Nevroloq</p></div></div><div class="modal-body"><h3 data-translate="education">Təhsil:</h3><ul><li><i class="fas fa-graduation-cap"></i> <span data-translate="sechenov">Sechenov Universiteti (Rusiya)</span></li></ul><h3 data-translate="fields">Fəaliyyət Sahələri:</h3><ul><li><i class="fas fa-check"></i> <span data-translate="elvin_field1">Baş ağrıları və miqren</span></li><li><i class="fas fa-check"></i> <span data-translate="elvin_field2">Onurğa sütunu xəstəlikləri</span></li><li><i class="fas fa-check"></i> <span data-translate="elvin_field3">Yuxu pozğunluqları</span></li></ul></div></div></div>
+    <script src="language.js"></script>
+    <script>
+        let selectedDoctors = [];
+        function toggleDoctorSelection(cardElement, doctorId, doctorName, price) {
+            const index = selectedDoctors.findIndex(doc => doc.id === doctorId);
+            if (index > -1) {
+                selectedDoctors.splice(index, 1);
+                cardElement.classList.remove('selected');
+            } else {
+                selectedDoctors.push({ id: doctorId, name: doctorName, price: price, quantity: 1 });
+                cardElement.classList.add('selected');
+            }
+            updateFooter();
+        }
+        function updateFooter() {
+            const footer = document.getElementById('selection-footer');
+            const countSpan = document.getElementById('selected-count');
+            const totalAmountSpan = document.getElementById('total-amount');
+            const selectedText = window.pageTranslations[document.documentElement.lang || 'az'].selected;
+            
+            if (selectedDoctors.length > 0) {
+                countSpan.textContent = selectedDoctors.length;
+                
+                // Calculate total amount
+                const totalAmount = selectedDoctors.reduce((sum, doctor) => sum + doctor.price, 0);
+                totalAmountSpan.textContent = totalAmount.toFixed(2) + ' AZN';
+                
+                footer.style.display = 'flex';
+                footer.querySelector('.selection-info').childNodes[0].textContent = selectedText + ' ';
+                document.getElementById('continue-btn').textContent = window.pageTranslations[document.documentElement.lang || 'az'].continue;
+            } else {
+                footer.style.display = 'none';
+            }
+        }
+        document.getElementById('continue-btn').addEventListener('click', function() {
+            if (selectedDoctors.length > 0) {
+                sessionStorage.setItem('selectionsForPayment', JSON.stringify(selectedDoctors));
+                sessionStorage.setItem('returnUrl', 'doctor-appointment.html');
+                window.location.href = 'loyalty.html';
+            }
+        });
+        function openModal(modalId, event) {
+            event.stopPropagation();
+            document.getElementById(modalId).style.display = 'block';
+        }
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal-overlay')) {
+                event.target.style.display = 'none';
+            }
+        }
+        window.pageTranslations = {
+            az: {
+                page_title: "Həkim Seçimi",
+                back: "Geri Qayıt",
+                subtitle: "Qəbuluna yazılmaq istədiyiniz bir və ya bir neçə həkimi seçin.",
+                selected: "Seçildi:",
+                doctor: "həkim",
+                total_amount: "Yekun Məbləğ",
+                continue: "Davam et",
+                education: "Təhsil:",
+                fields: "Fəaliyyət Sahələri:",
+                baku_uni: "Bakı Dövlət Universiteti",
+                aztu: "Azərbaycan Tibb Universiteti",
+                hacettepe: "Hacettepe Universiteti (Türkiyə)",
+                sechenov: "Sechenov Universiteti (Rusiya)",
+                anar_field1: "Tənəffüs yolları infeksiyaları",
+                anar_field2: "Mədə-bağırsaq problemləri",
+                anar_field3: "Profilaktik müayinələr",
+                leyla_field1: "Ürəyin işemik xəstəliyi",
+                leyla_field2: "Exokardioqrafiya",
+                leyla_field3: "Arterial hipertenziya",
+                gunel_field1: "Planlı peyvəndlənmə",
+                gunel_field2: "Neonatal baxış",
+                gunel_field3: "Uşaq xəstəliklərinin müalicəsi",
+                ramin_field1: "Laparoskopik cərrahiyyə",
+                ramin_field2: "Öd kisəsi və yırtıq əməliyyatları",
+                ramin_field3: "Təcili cərrahi müdaxilələr",
+                ayten_field1: "Şəkərli diabetin müalicəsi",
+                ayten_field2: "Qalxanabənzər vəzi xəstəlikləri",
+                ayten_field3: "Metabolik sindrom",
+                elvin_field1: "Baş ağrıları və miqren",
+                elvin_field2: "Onurğa sütunu xəstəlikləri",
+                elvin_field3: "Yuxu pozğunluqları",
+                kardioloq: "Kardioloq",
+                terapevt: "Terapevt",
+                pediatr: "Pediatr",
+                cerrah: "Cərrah",
+                endokrinoloq: "Endokrinoloq",
+                nevroloq: "Nevroloq",
+            },
+            en: {
+                page_title: "Doctor Selection",
+                back: "Go Back",
+                subtitle: "Select one or more doctors you want to book an appointment with.",
+                selected: "Selected:",
+                doctor: "doctor(s)",
+                total_amount: "Total Amount",
+                continue: "Continue",
+                education: "Education:",
+                fields: "Fields of Activity:",
+                baku_uni: "Baku State University",
+                aztu: "Azerbaijan Medical University",
+                hacettepe: "Hacettepe University (Turkey)",
+                sechenov: "Sechenov University (Russia)",
+                anar_field1: "Respiratory tract infections",
+                anar_field2: "Gastrointestinal problems",
+                anar_field3: "Preventive examinations",
+                leyla_field1: "Ischemic heart disease",
+                leyla_field2: "Echocardiography",
+                leyla_field3: "Arterial hypertension",
+                gunel_field1: "Scheduled vaccination",
+                gunel_field2: "Neonatal examination",
+                gunel_field3: "Treatment of childhood diseases",
+                ramin_field1: "Laparoscopic surgery",
+                ramin_field2: "Gallbladder and hernia operations",
+                ramin_field3: "Emergency surgical interventions",
+                ayten_field1: "Treatment of diabetes",
+                ayten_field2: "Thyroid diseases",
+                ayten_field3: "Metabolic syndrome",
+                elvin_field1: "Headaches and migraine",
+                elvin_field2: "Spinal diseases",
+                elvin_field3: "Sleep disorders",
+                kardioloq: "Cardiologist",
+                terapevt: "Therapist",
+                pediatr: "Pediatrician",
+                cerrah: "Surgeon",
+                endokrinoloq: "Endocrinologist",
+                nevroloq: "Neurologist",
+            },
+            ru: {
+                page_title: "Выбор врача",
+                back: "Назад",
+                subtitle: "Выберите одного или нескольких врачей для записи на приём.",
+                selected: "Выбрано:",
+                doctor: "врач(ей)",
+                total_amount: "Итоговая сумма",
+                continue: "Продолжить",
+                education: "Образование:",
+                fields: "Сферы деятельности:",
+                baku_uni: "Бакинский государственный университет",
+                aztu: "Азербайджанский медицинский университет",
+                hacettepe: "Университет Хаджеттепе (Турция)",
+                sechenov: "Университет Сеченова (Россия)",
+                anar_field1: "Инфекции дыхательных путей",
+                anar_field2: "Проблемы желудочно-кишечного тракта",
+                anar_field3: "Профилактические осмотры",
+                leyla_field1: "Ишемическая болезнь сердца",
+                leyla_field2: "Эхокардиография",
+                leyla_field3: "Артериальная гипертензия",
+                gunel_field1: "Плановая вакцинация",
+                gunel_field2: "Неонатальный осмотр",
+                gunel_field3: "Лечение детских болезней",
+                ramin_field1: "Лапароскопическая хирургия",
+                ramin_field2: "Операции на желчном пузыре и грыжах",
+                ramin_field3: "Экстренные хирургические вмешательства",
+                ayten_field1: "Лечение сахарного диабета",
+                ayten_field2: "Заболевания щитовидной железы",
+                ayten_field3: "Метаболический синдром",
+                elvin_field1: "Головные боли и мигрень",
+                elvin_field2: "Заболевания позвоночника",
+                elvin_field3: "Нарушения сна",
+                kardioloq: "Кардиолог",
+                terapevt: "Терапевт",
+                pediatr: "Педиатр",
+                cerrah: "Хирург",
+                endokrinoloq: "Эндокринолог",
+                nevroloq: "Невролог",
+            }
+        };
+        // Dili dəyişəndə seçim panelini də yenilə
+        document.querySelectorAll('.language-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                setTimeout(updateFooter, 100);
+            });
+        });
+    </script>
+</body>
+</html>

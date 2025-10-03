@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <title>Sığorta Məlumatı</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f7f9; display: flex; justify-content: center; align-items: center;
+            height: 100vh; overflow: hidden;
+        }
+        .big-back-button {
+            position: fixed; top: 25px; left: 25px; z-index: 2000; padding: 15px 30px; 
+            font-size: 1.1rem; font-weight: 700; color: #343a40; background-color: #fff; 
+            border: 2px solid #dee2e6; border-radius: 50px; text-decoration: none; 
+            display: flex; align-items: center; gap: 10px; 
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1); transition: all 0.3s ease;
+        }
+        .big-back-button:hover {
+            transform: translateY(-3px); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+            background-color: #f8f9fa;
+        }
+        .big-back-button i { margin-right: 5px; }
+        .container {
+            text-align: center; background: #ffffff; padding: 60px 70px; border-radius: 25px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1); max-width: 600px;
+            width: 90%; animation: fadeIn 0.5s ease-out;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        .icon { font-size: 4rem; color: #007bff; margin-bottom: 20px; }
+        h1 { font-size: 2.2rem; color: #333; margin-bottom: 15px; }
+        p { font-size: 1.4rem; color: #555; line-height: 1.6; }
+        .timer-info { margin-top: 40px; font-size: 1rem; color: #888; }
+    </style>
+</head>
+<body>
+    <div class="language-switcher" style="position: fixed; top: 25px; right: 25px; z-index: 2000;">
+      <button class="language-btn" data-language-switch="az">AZ</button>
+      <button class="language-btn" data-language-switch="en">EN</button>
+      <button class="language-btn" data-language-switch="ru">RU</button>
+    </div>
+    <a href="index.html" class="big-back-button"><i class="fas fa-arrow-left"></i> <span data-translate="back">Geri Qayıt</span></a>
+    <div class="container">
+        <div class="icon">ℹ️</div>
+        <h1 data-translate="info_title">Məlumat</h1>
+        <p data-translate="info_text">Sığortadan istifadə etmək üçün, zəhmət olmasa, 2-ci mərtəbədə yerləşən 24 nömrəli otağa yaxınlaşın.</p>
+        <div class="timer-info" data-translate="timer">Bu pəncərə 30 saniyə sonra avtomatik bağlanacaq...</div>
+    </div>
+    <script>
+      window.pageTranslations = {
+        az: {
+          back: "Geri Qayıt",
+          info_title: "Məlumat",
+          info_text: "Sığortadan istifadə etmək üçün, zəhmət olmasa, 2-ci mərtəbədə yerləşən 24 nömrəli otağa yaxınlaşın.",
+          timer: "Bu pəncərə 30 saniyə sonra avtomatik bağlanacaq..."
+        },
+        en: {
+          back: "Go Back",
+          info_title: "Information",
+          info_text: "To use insurance, please proceed to room 24 on the 2nd floor.",
+          timer: "This window will close automatically after 30 seconds..."
+        },
+        ru: {
+          back: "Назад",
+          info_title: "Информация",
+          info_text: "Для использования страховки, пожалуйста, обратитесь в кабинет №24 на 2-м этаже.",
+          timer: "Это окно закроется автоматически через 30 секунд..."
+        }
+      };
+      function applyTranslations() {
+        const lang = localStorage.getItem('selectedLanguage') || 'az';
+        document.querySelectorAll('[data-translate]').forEach(el => {
+          const key = el.getAttribute('data-translate');
+          if (window.pageTranslations[lang][key]) {
+            el.textContent = window.pageTranslations[lang][key];
+          }
+        });
+      }
+      document.querySelectorAll('.language-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+          localStorage.setItem('selectedLanguage', this.getAttribute('data-language-switch'));
+          applyTranslations();
+        });
+      });
+      document.addEventListener('DOMContentLoaded', applyTranslations);
+    </script>
+    <script>
+        setTimeout(function() {
+            window.location.href = 'index.html';
+        }, 30000); // 30 saniyə
+    </script>
+</body>
+</html>

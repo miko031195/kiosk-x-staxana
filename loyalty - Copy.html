@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <title data-translate="page_title">Loyallıq Kartı</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f4f7f9; display: flex; justify-content: center; align-items: center; height: 100vh; }
+        .big-back-button { position: fixed; top: 25px; left: 25px; z-index: 2000; padding: 15px 30px; font-size: 1.1rem; font-weight: 700; color: #343a40; background-color: #fff; border: 2px solid #dee2e6; border-radius: 50px; text-decoration: none; display: flex; align-items: center; gap: 10px; box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1); transition: all 0.3s ease; }
+        .big-back-button:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15); background-color: #f8f9fa; }
+        .big-back-button i { margin-right: 5px; }
+        .language-switcher { text-align: right; margin: 10px 20px 0 0; position: fixed; top: 0; right: 0; z-index: 3000; }
+        .language-btn { background: #f0f0f0; border: 1px solid #007bff33; color: #007bff; border-radius: 6px; padding: 6px 16px; margin-left: 6px; font-weight: bold; cursor: pointer; transition: background 0.2s, color 0.2s; }
+        .language-btn.active { background: #007bff; color: #fff; }
+        .center-logo { width: 100vw; display: flex; align-items: center; justify-content: center; margin-top: 30px; margin-bottom: 10px; }
+        .main-container { background: #fff; padding: 40px 50px; border-radius: 20px; box-shadow: 0 15px 40px rgba(0,0,0,0.1); text-align: center; width: 90%; max-width: 500px; }
+        .main-container h1 { font-size: 2.2rem; color: #2c3e50; margin-bottom: 15px; }
+        .main-container p { color: #7f8c8d; margin-bottom: 30px; }
+        .input-section { display: flex; gap: 10px; margin-bottom: 20px; }
+        #loyalty-code { flex-grow: 1; padding: 15px; border: 2px solid #dee2e6; border-radius: 10px; font-size: 1.1rem; }
+        #check-bonus-btn { border: none; background-color: #007bff; color: white; padding: 15px 25px; font-size: 1.1rem; font-weight: 600; border-radius: 10px; cursor: pointer; }
+        #bonus-display { padding: 15px; border-radius: 10px; background-color: #e9f7ef; color: #28a745; font-weight: 600; margin-bottom: 20px; display: none; }
+        #proceed-to-payment-btn { border: none; background-color: #28a745; color: white; padding: 15px 30px; width: 100%; font-size: 1.2rem; font-weight: 600; border-radius: 10px; cursor: pointer; margin-bottom: 20px; display: none; }
+        .separator { margin: 20px 0; border-bottom: 1px solid #e0e0e0; }
+        .no-card-section a { color: #6c757d; text-decoration: none; font-weight: 600; padding: 10px; }
+    </style>
+</head>
+<body>
+    <div class="language-switcher">
+        <button class="language-btn" data-language-switch="az">AZ</button>
+        <button class="language-btn" data-language-switch="en">EN</button>
+        <button class="language-btn" data-language-switch="ru">RU</button>
+    </div>
+    <a href="#" id="back-btn" class="big-back-button"><i class="fas fa-arrow-left"></i> <span data-translate="back">Geri Qayıt</span></a>
+    <div class="main-container">
+        <div style="display: flex; justify-content: center; margin-bottom: 20px;">
+            <img src="images.png" alt="Xəstəxana Logo" style="height: 80px;">
+        </div>
+        <h1 data-translate="page_title">Loyallıq Kartı</h1>
+        <p data-translate="desc">Əgər loyallıq kartınız varsa, nömrəsini daxil edərək bonusunuzu yoxlayın.</p>
+        <div class="input-section">
+            <input type="text" id="loyalty-code" data-translate-placeholder="input_placeholder" placeholder="Kartın nömrəsini daxil edin">
+            <button id="check-bonus-btn" data-translate="check">Yoxla</button>
+        </div>
+        <div id="bonus-display"></div>
+        <button id="proceed-to-payment-btn" onclick="window.location.href='payment.html'" data-translate="proceed">Ödənişə keçid</button>
+        <div class="separator"></div>
+        <div class="no-card-section">
+            <a href="payment.html" onclick="sessionStorage.removeItem('loyaltyBonus')" data-translate="no_card">Loyallıq kartım yoxdur</a>
+        </div>
+    </div>
+    <script src="language.js"></script>
+    <script>
+    window.pageTranslations = {
+        az: {
+            page_title: "Loyallıq Kartı",
+            back: "Geri Qayıt",
+            desc: "Əgər loyallıq kartınız varsa, nömrəsini daxil edərək bonusunuzu yoxlayın.",
+            input_placeholder: "Kartın nömrəsini daxil edin",
+            check: "Yoxla",
+            proceed: "Ödənişə keçid",
+            no_card: "Loyallıq kartım yoxdur",
+            bonus: "Sizin {bonus} AZN bonusunuz var. Yekun məbləğə tətbiq olunacaq.",
+            enter_card: "Zəhmət olmasa, kartın nömrəsini daxil edin."
+        },
+        en: {
+            page_title: "Loyalty Card",
+            back: "Go Back",
+            desc: "If you have a loyalty card, enter its number to check your bonus.",
+            input_placeholder: "Enter card number",
+            check: "Check",
+            proceed: "Proceed to payment",
+            no_card: "I don't have a loyalty card",
+            bonus: "You have {bonus} AZN bonus. It will be applied to the total amount.",
+            enter_card: "Please enter the card number."
+        },
+        ru: {
+            page_title: "Карта лояльности",
+            back: "Назад",
+            desc: "Если у вас есть карта лояльности, введите ее номер для проверки бонуса.",
+            input_placeholder: "Введите номер карты",
+            check: "Проверить",
+            proceed: "Перейти к оплате",
+            no_card: "У меня нет карты лояльности",
+            bonus: "У вас {bonus} AZN бонуса. Будет применено к итоговой сумме.",
+            enter_card: "Пожалуйста, введите номер карты."
+        }
+    };
+    function updateLangTexts() {
+        const l = document.documentElement.lang || 'az';
+        document.title = window.pageTranslations[l].page_title;
+        document.querySelector('[data-translate="page_title"]').textContent = window.pageTranslations[l].page_title;
+        document.querySelector('[data-translate="back"]').textContent = window.pageTranslations[l].back;
+        document.querySelector('[data-translate="desc"]').textContent = window.pageTranslations[l].desc;
+        document.querySelector('[data-translate="check"]').textContent = window.pageTranslations[l].check;
+        document.querySelector('[data-translate="proceed"]').textContent = window.pageTranslations[l].proceed;
+        document.querySelector('[data-translate="no_card"]').textContent = window.pageTranslations[l].no_card;
+        document.getElementById('loyalty-code').placeholder = window.pageTranslations[l].input_placeholder;
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+        updateLangTexts();
+        document.querySelectorAll('.language-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                setTimeout(updateLangTexts, 100);
+            });
+        });
+        const backButton = document.getElementById('back-btn');
+        const returnUrl = sessionStorage.getItem('returnUrl');
+        if (returnUrl) {
+            backButton.href = returnUrl;
+        } else {
+            backButton.href = 'index.html';
+        }
+        document.getElementById('check-bonus-btn').addEventListener('click', function() {
+            const loyaltyCode = document.getElementById('loyalty-code').value;
+            const l = document.documentElement.lang || 'az';
+            if (loyaltyCode.trim() !== "") {
+                const bonusAmount = 15;
+                document.getElementById('bonus-display').textContent = window.pageTranslations[l].bonus.replace('{bonus}', bonusAmount);
+                document.getElementById('bonus-display').style.display = 'block';
+                document.getElementById('proceed-to-payment-btn').style.display = 'block';
+                sessionStorage.setItem('loyaltyBonus', bonusAmount);
+            } else {
+                alert(window.pageTranslations[l].enter_card);
+            }
+        });
+    });
+    </script>
+</body>
+</html>

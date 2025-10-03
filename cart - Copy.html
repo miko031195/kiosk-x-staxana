@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <title>Səbət</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f7f9; padding: 80px 40px 40px 40px;
+        }
+        .big-back-button {
+            position: fixed; top: 25px; left: 25px; z-index: 2000;
+            padding: 15px 30px; font-size: 1.1rem; font-weight: 700;
+            color: #343a40; background-color: #fff; border: 2px solid #dee2e6;
+            border-radius: 50px; text-decoration: none; display: flex;
+            align-items: center; gap: 10px; box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        .big-back-button:hover {
+            transform: translateY(-3px); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+            background-color: #f8f9fa;
+        }
+        .big-back-button i { margin-right: 5px; }
+
+        .main-container { max-width: 800px; margin: 0 auto; background: #fff; border-radius: 20px; box-shadow: 0 15px 40px rgba(0,0,0,0.1); overflow: hidden; }
+        .header { padding: 25px 30px; background-color: #007bff; color: white; text-align: center; }
+        .header h1 { font-size: 1.8rem; }
+        .cart-items-container { padding: 20px 30px; }
+        .cart-item { display: flex; align-items: center; padding: 15px 0; border-bottom: 1px solid #eef1f5; }
+        .cart-item:last-child { border-bottom: none; }
+        .item-info { flex-grow: 1; text-align: left; }
+        .item-info h3 { font-size: 1.2rem; color: #333; margin-bottom: 5px; }
+        .item-info p { font-size: 0.95rem; color: #777; }
+        .item-price { font-size: 1.1rem; font-weight: 600; color: #555; margin: 0 20px; }
+        .item-quantity { font-size: 1.1rem; margin: 0 20px; }
+        .remove-btn { background: none; border: none; font-size: 1.3rem; color: #dc3545; cursor: pointer; transition: color 0.2s; padding: 5px 10px; }
+        .remove-btn:hover { color: #a71d2a; }
+        .empty-cart { text-align: center; padding: 50px; font-size: 1.2rem; color: #777; }
+        .cart-summary { background-color: #f8f9fa; padding: 25px 30px; border-top: 1px solid #eef1f5; text-align: right; }
+        .total-price { font-size: 1.8rem; font-weight: 700; color: #28a745; }
+        .confirm-btn { background-color: #28a745; color: white; border: none; padding: 15px 40px; font-size: 1.2rem; font-weight: 600; border-radius: 50px; cursor: pointer; margin-top: 20px; transition: background-color 0.2s; }
+        .confirm-btn:hover { background-color: #218838; }
+    </style>
+</head>
+<body>
+    <a href="ambulator.html" class="big-back-button"><i class="fas fa-arrow-left"></i> Xidmətlərə Qayıt</a>
+    <div class="main-container">
+        <div class="header"><h1>Sifarişin Təsdiqi</h1></div>
+        <div class="cart-items-container" id="cart-items-container"></div>
+        <div class="cart-summary">
+            <h3>Yekun Məbləğ: <span class="total-price" id="total-price">0.00 AZN</span></h3>
+            <button class="confirm-btn" id="confirm-order-btn">Təsdiqlə və Davam et</button>
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const cartContainer = document.getElementById('cart-items-container');
+            const totalPriceEl = document.getElementById('total-price');
+            const confirmBtn = document.getElementById('confirm-order-btn');
+            let cart = JSON.parse(sessionStorage.getItem('servicesCart')) || [];
+
+            function renderCart() {
+                cartContainer.innerHTML = '';
+                if (cart.length === 0) {
+                    cartContainer.innerHTML = '<p class="empty-cart">Səbətiniz boşdur.</p>';
+                    confirmBtn.disabled = true;
+                    totalPriceEl.textContent = '0.00 AZN';
+                    return;
+                }
+                cart.forEach((item, index) => {
+                    const itemEl = document.createElement('div');
+                    itemEl.className = 'cart-item';
+                    itemEl.innerHTML = `
+                        <div class="item-info"><h3>${item.ad}</h3><p>Qiymət: ${item.qiymet.toFixed(2)} AZN</p></div>
+                        <div class="item-quantity">x ${item.quantity}</div>
+                        <div class="item-price">${(item.qiymet * item.quantity).toFixed(2)} AZN</div>
+                        <button class="remove-btn" data-index="${index}" title="Sil">&times;</button>
+                    `;
+                    cartContainer.appendChild(itemEl);
+                });
+                const total = cart.reduce((sum, item) => sum + (item.qiymet * item.quantity), 0);
+                totalPriceEl.textContent = total.toFixed(2) + ' AZN';
+                confirmBtn.disabled = false;
+            }
+
+            cartContainer.addEventListener('click', function(event) {
+                if (event.target.classList.contains('remove-btn')) {
+                    const itemIndex = parseInt(event.target.dataset.index);
+                    cart.splice(itemIndex, 1);
+                    sessionStorage.setItem('servicesCart', JSON.stringify(cart));
+                    renderCart();
+                }
+            });
+
+            confirmBtn.addEventListener('click', function() {
+                if(cart.length > 0){
+                    const paymentData = cart.map(item => ({ id: item.id, name: item.ad, price: item.qiymet, quantity: item.quantity }));
+                    sessionStorage.setItem('selectionsForPayment', JSON.stringify(paymentData));
+                    sessionStorage.setItem('returnUrl', 'cart.html');
+                    window.location.href = 'loyalty.html';
+                }
+            });
+            renderCart();
+        });
+    </script>
+</body>
+</html>

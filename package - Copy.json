@@ -1,0 +1,13 @@
+{
+  "name": "restoran_kiosk",
+  "version": "1.0.0",
+  "main": "main.js",
+  "scripts": {
+    "start": "concurrently \"npm run electron\" \"py -m uvicorn main:app --reload\"",
+    "electron": "electron ."
+  },
+  "devDependencies": {
+    "concurrently": "^8.0.1",
+    "electron": "^29.0.0"
+  }
+}

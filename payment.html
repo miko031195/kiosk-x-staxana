@@ -1,0 +1,589 @@
+﻿<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <title data-translate="page_title">Ödəniş</title>
+    <style>
+        body { background: #f4f7fb; font-family: 'Segoe UI', sans-serif; margin: 0; }
+        .language-switcher { text-align: right; margin: 10px 20px 0 0; position: fixed; top: 0; right: 0; z-index: 3000; }
+        .language-btn { background: #f0f0f0; border: 1px solid #007bff33; color: #007bff; border-radius: 6px; padding: 6px 16px; margin-left: 6px; font-weight: bold; cursor: pointer; transition: background 0.2s, color 0.2s; }
+        .language-btn.active { background: #007bff; color: #fff; }
+        .center-logo { width: 100vw; display: flex; align-items: center; justify-content: center; margin-top: 30px; margin-bottom: 10px; }
+        .container {
+            max-width: 500px; margin: 60px auto; background: #fff;
+            border-radius: 24px; box-shadow: 0 8px 32px rgba(0,0,0,0.10);
+            padding: 45px 36px 36px 36px; text-align: center;
+        }
+        h1 { font-size: 2.1em; font-weight: 700; margin-bottom: 10px;}
+        .payment-details {
+            text-align: left; font-size: 1.1em; color: #555;
+            margin: 20px 0; padding: 15px; border-top: 1px solid #eee; border-bottom: 1px solid #eee;
+        }
+        .payment-details div { display: flex; justify-content: space-between; margin-bottom: 8px; }
+        .payment-details .bonus { color: #e74c3c; font-weight: 600; }
+        .total { 
+            font-size: 2.2em; font-weight: 800; color: #16a085; 
+            margin-top: 10px; margin-bottom: 22px; border-top: 2px solid #16a085; padding-top: 10px;
+        }
+        .status { margin: 22px 0 10px 0; font-size:1.1em; font-weight:600; color: #157347; }
+        .error { color: #b30000; }
+        .debug { background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 8px; padding: 10px; margin: 10px 0; font-size: 0.85em; text-align: left; color: #666; }
+        .pay-btn {
+            width: 100%; margin-top: 10px; background: #28a745; color: #fff;
+            font-size: 1.15em; font-weight: 700; border: none; border-radius: 10px;
+            padding: 15px 0; cursor: pointer; transition: background .2s;
+        }
+        .pay-btn:disabled { background: #aaa; cursor: not-allowed; }
+        .back-btn {
+            margin-top: 18px; background: #e9ecef; color: #444; border: none;
+            border-radius: 8px; font-size: 1.05em; font-weight: 600;
+            padding: 10px 32px; cursor: pointer; transition: background .2s;
+        }
+        .back-btn:hover { background: #d0d7df; }
+        .printer-status {
+            background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 8px;
+            padding: 8px 12px; margin: 10px 0; font-size: 0.9em; color: #856404;
+        }
+        .printer-status.success { background: #d4edda; border-color: #c3e6cb; color: #155724; }
+        .printer-status.error { background: #f8d7da; border-color: #f5c6cb; color: #721c24; }
+    </style>
+</head>
+<body>
+    <div class="language-switcher">
+        <button class="language-btn" data-language-switch="az">AZ</button>
+        <button class="language-btn" data-language-switch="en">EN</button>
+        <button class="language-btn" data-language-switch="ru">RU</button>
+    </div>
+    <div class="center-logo">
+        <img src="images.png" alt="Xəstəxana Logo" style="height: 80px;">
+    </div>
+    <div class="container">
+        <h1 data-translate="header">Ödəniş Məlumatları</h1>
+        <div id="payment-details" class="payment-details"></div>
+        <div class="total" id="pay-total">0.00 AZN</div>
+        <div id="pay-status" class="status"></div>
+        <div id="printer-status" class="printer-status" style="display: none;"></div>
+        <div id="debug-info" class="debug" style="display: none;"></div>
+        <button class="pay-btn" id="pay-btn" data-translate="pay">Nağd ödənişi tamamla</button>
+        <button class="back-btn" onclick="window.location.href='loyalty.html'" data-translate="back">&larr; Geri qayıt</button>
+    </div>
+    <script src="language.js"></script>
+    <script>
+    window.pageTranslations = {
+        az: {
+            page_title: "Ödəniş",
+            header: "Ödəniş Məlumatları",
+            pay: "Nağd ödənişi tamamla",
+            back: "← Geri qayıt",
+            total: "Ümumi məbləğ:",
+            bonus: "Bonus endirimi:",
+            status_wait: "Nağd ödəniş üçün avadanlıqla əlaqə qurulur...",
+            status_insert: "Zəhmət olmasa {amount} AZN nağd daxil edin...",
+            status_paid: "Ödəniş qəbul olundu! Çek çap olunur...",
+            status_printed: "Çek çap olundu! Sifariş göndərilir...",
+            status_print_error: "Ödəniş oldu, çek çap edilmədi. Sifariş göndərilir...",
+            status_order_success: "Sifariş uğurla tamamlandı! Yönləndirilir...",
+            status_order_fail: "Ödəniş oldu, amma sifariş göndərilmədi! Operatora müraciət edin.",
+            status_not_enough: "Kifayət etmir. Ödənilən: {paid} AZN, Lazım: {required} AZN",
+            status_timeout: "Ödəniş vaxtı bitdi!",
+            status_device_error: "Avadanlıq xətası: {status}. Operatora müraciət edin.",
+            status_device_disconnect: "Avadanlıqla əlaqə kəsildi!",
+            status_hardware_fail: "Hardware ilə əlaqə mümkün olmadı!",
+            status_no_selection: "Heç bir xidmət və ya həkim seçilməyib!",
+            status_waiting: "Pul gözlənilir... Lazım: {required} AZN",
+            status_partial: "Daxil olunan: {paid} AZN. Qalan: {remaining} AZN",
+            status_unknown: "Status: {status}",
+            status_unknown_paid: "Status: {status} (Daxil olunan: {paid} AZN)",
+            printer_ready: "Printer hazırdır",
+            printer_success: "Çek uğurla çap olundu",
+            printer_fail: "Çek çap xətası: {msg}",
+            printer_connect_fail: "Printer əlaqə xətası: {msg}"
+        },
+        en: {
+            page_title: "Payment",
+            header: "Payment Details",
+            pay: "Complete cash payment",
+            back: "← Go back",
+            total: "Total amount:",
+            bonus: "Bonus discount:",
+            status_wait: "Connecting to cash device...",
+            status_insert: "Please insert {amount} AZN cash...",
+            status_paid: "Payment accepted! Printing receipt...",
+            status_printed: "Receipt printed! Sending order...",
+            status_print_error: "Payment done, but receipt not printed. Sending order...",
+            status_order_success: "Order completed successfully! Redirecting...",
+            status_order_fail: "Payment done, but order not sent! Contact operator.",
+            status_not_enough: "Not enough. Paid: {paid} AZN, Required: {required} AZN",
+            status_timeout: "Payment time expired!",
+            status_device_error: "Device error: {status}. Contact operator.",
+            status_device_disconnect: "Device disconnected!",
+            status_hardware_fail: "Could not connect to hardware!",
+            status_no_selection: "No service or doctor selected!",
+            status_waiting: "Waiting for cash... Required: {required} AZN",
+            status_partial: "Inserted: {paid} AZN. Remaining: {remaining} AZN",
+            status_unknown: "Status: {status}",
+            status_unknown_paid: "Status: {status} (Inserted: {paid} AZN)",
+            printer_ready: "Printer is ready",
+            printer_success: "Receipt printed successfully",
+            printer_fail: "Receipt print error: {msg}",
+            printer_connect_fail: "Printer connection error: {msg}"
+        },
+        ru: {
+            page_title: "Оплата",
+            header: "Детали оплаты",
+            pay: "Завершить оплату наличными",
+            back: "← Назад",
+            total: "Общая сумма:",
+            bonus: "Скидка по бонусу:",
+            status_wait: "Подключение к устройству для наличных...",
+            status_insert: "Пожалуйста, внесите {amount} AZN наличными...",
+            status_paid: "Платеж принят! Печать чека...",
+            status_printed: "Чек напечатан! Отправка заказа...",
+            status_print_error: "Платеж прошел, но чек не напечатан. Отправка заказа...",
+            status_order_success: "Заказ успешно завершен! Перенаправление...",
+            status_order_fail: "Платеж прошел, но заказ не отправлен! Обратитесь к оператору.",
+            status_not_enough: "Недостаточно. Внесено: {paid} AZN, Требуется: {required} AZN",
+            status_timeout: "Время оплаты истекло!",
+            status_device_error: "Ошибка устройства: {status}. Обратитесь к оператору.",
+            status_device_disconnect: "Устройство отключено!",
+            status_hardware_fail: "Не удалось подключиться к устройству!",
+            status_no_selection: "Не выбрана ни одна услуга или врач!",
+            status_waiting: "Ожидание наличных... Требуется: {required} AZN",
+            status_partial: "Внесено: {paid} AZN. Осталось: {remaining} AZN",
+            status_unknown: "Статус: {status}",
+            status_unknown_paid: "Статус: {status} (Внесено: {paid} AZN)",
+            printer_ready: "Принтер готов",
+            printer_success: "Чек успешно напечатан",
+            printer_fail: "Ошибка печати чека: {msg}",
+            printer_connect_fail: "Ошибка подключения к принтеру: {msg}"
+        }
+    };
+    function t(key, vars = {}) {
+        const l = document.documentElement.lang || 'az';
+        let str = (window.pageTranslations[l] && window.pageTranslations[l][key]) || key;
+        Object.keys(vars).forEach(k => {
+            str = str.replace('{' + k + '}', vars[k]);
+        });
+        return str;
+    }
+    function updateLangTexts() {
+        const l = document.documentElement.lang || 'az';
+        document.title = window.pageTranslations[l].page_title;
+        document.querySelector('[data-translate="header"]').textContent = window.pageTranslations[l].header;
+        document.getElementById('pay-btn').textContent = window.pageTranslations[l].pay;
+        document.querySelector('.back-btn').textContent = window.pageTranslations[l].back;
+    }
+    // Printer funksiyaları
+    async function setPrinterCodePage(printerId = 1, codePage = "253") {
+        try {
+            const response = await fetch(`${PRINTER_BASE_URL}/api/printSetting`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    id: printerId,
+                    type: "setCodePage",
+                    data: codePage
+                })
+            });
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+            const result = await response.json();
+            addDebug(`Kod səhifəsi dəyişdi: ${JSON.stringify(result)}`);
+            if (result.isSuccess) {
+                showPrinterStatus("Kod səhifəsi uğurla dəyişdi", "success");
+            } else {
+                showPrinterStatus(`Kod səhifəsi xətası: ${result.errorMsg}`, "error");
+            }
+        } catch (error) {
+            addDebug(`Kod səhifəsi dəyişmə xətası: ${error.message}`);
+            showPrinterStatus(`Kod səhifəsi dəyişmə xətası: ${error.message}`, "error");
+        }
+    }
+
+    async function checkPrinterStatus(printerId = 1) {
+            try {
+                const response = await fetch(`${PRINTER_BASE_URL}/api/getPrintStatus`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: printerId })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                
+                const result = await response.json();
+                addDebug(`Printer ${printerId} status: ${JSON.stringify(result)}`);
+                
+                if (result.isSuccess) {
+                    const status = result.data;
+                    if (status === "Printer Normal") {
+                        return { success: true, message: "Printer hazırdır" };
+                    } else {
+                        return { success: false, message: `Printer problemi: ${status}` };
+                    }
+                } else {
+                    return { success: false, message: result.errorMsg || "Printer statusu alınmadı" };
+                }
+            } catch (error) {
+                addDebug(`Printer status yoxlanış xətası: ${error.message}`);
+                return { success: false, message: `Printer əlaqə xətası: ${error.message}` };
+            }
+        }
+
+        async function printReceipt(orderData, printerId = 1) {
+            try {
+                addDebug("Çek çap edilir...");
+                
+                const currentDate = new Date();
+                const dateStr = currentDate.toLocaleDateString('az-AZ');
+                const timeStr = currentDate.toLocaleTimeString('az-AZ', {hour: '2-digit', minute:'2-digit'});
+                
+                let receiptContent = "";
+                
+                // Başlıq - Azərbaycan dilində
+                receiptContent += "#cmd_fs_xl\n#cmd_ta_c\nSAĞLAMLIQ MƏRKƏZİ\n";
+                receiptContent += "#cmd_fs_s\n#cmd_ta_c\n";
+                receiptContent += "Bakı şəhəri, Nəsimi rayonu\n";
+                receiptContent += "Tel: +994 12 XXX XX XX\n";
+                receiptContent += "#cmd_sep_equal\n";
+                receiptContent += "#cmd_ta_l\n";
+                receiptContent += `Tarix: ${dateStr}     Saat: ${timeStr}\n`;
+                receiptContent += "#cmd_sep_hyphen\n";
+                
+                // Xidmətlər
+                receiptContent += "#cmd_fs_m\nXİDMƏTLƏR:\n#cmd_fs_s\n";
+                
+                let subtotal = 0;
+                orderData.items.forEach((item, index) => {
+                    const itemTotal = item.qiymet * (item.qty || 1);
+                    subtotal += itemTotal;
+                    
+                    receiptContent += `${index + 1}. ${item.ad}\n`;
+                    
+                    if (item.hekim_adi) {
+                        receiptContent += `   Həkim: ${item.hekim_adi}\n`;
+                    }
+                    
+                    if (item.kateqoriya) {
+                        receiptContent += `   Kateqoriya: ${item.kateqoriya}\n`;
+                    }
+                    
+                    if (item.qty && item.qty > 1) {
+                        receiptContent += `   ${item.qty} x ${item.qiymet.toFixed(2)} AZN = ${itemTotal.toFixed(2)} AZN\n`;
+                    } else {
+                        receiptContent += `   Qiymət: ${itemTotal.toFixed(2)} AZN\n`;
+                    }
+                    
+                    receiptContent += "\n";
+                });
+                
+                receiptContent += "#cmd_sep_hyphen\n";
+                receiptContent += `#aln_Ara cəmi:#aln_${subtotal.toFixed(2)} AZN\n`;
+                
+                if (orderData.bonus && orderData.bonus > 0) {
+                    receiptContent += `#aln_Bonus endirimi:#aln_-${orderData.bonus.toFixed(2)} AZN\n`;
+                }
+                
+                receiptContent += "#cmd_sep_equal\n";
+                receiptContent += "#cmd_fs_l\n";
+                receiptContent += `#aln_YEKUN:#aln_${orderData.amount.toFixed(2)} AZN\n`;
+                receiptContent += "#cmd_fs_s\n";
+                receiptContent += "#cmd_sep_equal\n";
+                
+                // Ödəniş məlumatları
+                receiptContent += "#cmd_ta_l\n";
+                receiptContent += `Ödəniş növü: Nağd\n`;
+                receiptContent += `Ödənilən məbləğ: ${orderData.amount.toFixed(2)} AZN\n`;
+                receiptContent += `Qalıq: 0.00 AZN\n`;
+                
+                if (orderData.hardware_uuid) {
+                    receiptContent += `Tranzaksiya ID: ${orderData.hardware_uuid.substring(0, 12)}\n`;
+                }
+                
+                receiptContent += "#cmd_lf_1\n";
+                receiptContent += "#cmd_ta_c\n";
+                receiptContent += "Sağlamlığınız bizim prioritetimizdir!\n";
+                receiptContent += "Təşəkkür edirik!\n";
+                receiptContent += "#cmd_lf_2\n";
+                receiptContent += "#cmd_cut_\n";
+                
+                // Printer API-yə göndər
+                const printResponse = await fetch(`${PRINTER_BASE_URL}/api/printSetting`, {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        id: printerId,
+                        type: "template",
+                        data: receiptContent,
+                        encoding: "UTF-8"
+                    })
+                });
+                
+                if (!printResponse.ok) {
+                    throw new Error(`HTTP ${printResponse.status}`);
+                }
+                
+                const printResult = await printResponse.json();
+                addDebug(`Çek çap nəticəsi: ${JSON.stringify(printResult)}`);
+                
+                if (printResult.isSuccess) {
+                    showPrinterStatus("Çek uğurla çap olundu", "success");
+                    return { success: true, message: "Çek çap olundu" };
+                } else {
+                    showPrinterStatus(`Çek çap xətası: ${printResult.errorMsg}`, "error");
+                    return { success: false, message: printResult.errorMsg || "Çek çap edilmədi" };
+                }
+            } catch (error) {
+                addDebug(`Çek çap xətası: ${error.message}`);
+                showPrinterStatus(`Çek çap xətası: ${error.message}`, "error");
+                return { success: false, message: `Çek çap xətası: ${error.message}` };
+            }
+        }
+
+        // Səbət məlumatlarını yüklə
+        const selections = JSON.parse(sessionStorage.getItem('selectionsForPayment')) || [];
+        const bonus = parseFloat(sessionStorage.getItem('loyaltyBonus')) || 0;
+
+        const cart = selections.map(item => ({
+            yemek_id: item.id,
+            id: item.id,
+            ad: item.name,
+            qiymet: item.price,
+            qty: item.quantity || 1,
+            hekim_adi: item.doctor_name || item.hekim_adi || null,
+            kateqoriya: item.category || item.kateqoriya || null,
+            tip: item.type || item.tip || null
+        }));
+        
+        const initialTotal = selections.reduce((sum, item) => sum + (item.price * (item.quantity || 1)), 0);
+        const total = initialTotal - bonus < 0 ? 0 : initialTotal - bonus;
+
+        // Məlumatları ekranda göstər
+        document.getElementById('payment-details').innerHTML = `
+            ${cart.map(item => `
+                <div>
+                    <span>ID: ${item.id}</span>
+                    <span>${item.ad ? item.ad + ' - ' : ''}${item.qiymet.toFixed(2)} AZN x ${item.qty}</span>
+                </div>
+            `).join('')}
+            <div><span data-translate="total">${t('total')}</span> <span>${initialTotal.toFixed(2)} AZN</span></div>
+            ${bonus > 0 ? `<div class="bonus"><span data-translate="bonus">${t('bonus')}</span> <span>- ${bonus.toFixed(2)} AZN</span></div>` : ''}
+        `;
+        document.getElementById('pay-total').textContent = total.toFixed(2) + " AZN";
+        addDebug(`Səbət məlumatı: ${JSON.stringify(cart)}`);
+
+        // Printer statusunu yoxla
+        checkPrinterStatus().then(result => {
+            if (result.success) {
+                showPrinterStatus(result.message, "success");
+            } else {
+                showPrinterStatus(result.message, "error");
+            }
+        });
+
+        // Ödəniş prosesi
+        const payBtn = document.getElementById('pay-btn');
+        const statusDiv = document.getElementById('pay-status');
+
+        payBtn.onclick = async function() {
+            if (!cart.length) {
+                alert(t('status_no_selection'));
+                window.location.href = "index.html";
+                return;
+            }
+            
+            payBtn.disabled = true;
+            statusDiv.textContent = t('status_wait');
+            statusDiv.classList.remove('error');
+            debugDiv.innerHTML = '';
+            
+            try {
+                addDebug(`Ödəniş başladı. Məbləğ: ${total.toFixed(2)} AZN`);
+                
+                const hardwareResp = await fetch("http://10.66.66.63:8080/api/payment", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ amount: total.toFixed(2) })
+                });
+                
+                addDebug(`Hardware API cavabı: ${hardwareResp.status}`);
+                
+                if (!hardwareResp.ok) {
+                    throw new Error(`Hardware API xətası: ${hardwareResp.status}`);
+                }
+                
+                const respData = await hardwareResp.json();
+                addDebug(`Hardware cavab data: ${JSON.stringify(respData)}`);
+                
+                let uuid = respData.data?.uuid || respData.uuid || respData.transaction_id;
+                
+                if (!uuid) {
+                    throw new Error("UUID alınmadı: " + JSON.stringify(respData));
+                }
+                
+                addDebug(`UUID: ${uuid}`);
+                statusDiv.textContent = t('status_insert', { amount: total.toFixed(2) });
+                
+                let errorCount = 0;
+                let checkCount = 0;
+                const maxChecks = 300;
+                
+                const interval = setInterval(async () => {
+                    checkCount++;
+                    
+                    if (checkCount > maxChecks) {
+                        clearInterval(interval);
+                        statusDiv.textContent = t('status_timeout');
+                        statusDiv.classList.add('error');
+                        payBtn.disabled = false;
+                        return;
+                    }
+                    
+                    try {
+                        const stResp = await fetch("http://10.66.66.63:8080/api/query", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ uuid })
+                        });
+                        
+                        if (!stResp.ok) {
+                            throw new Error(`Status API xətası: ${stResp.status}`);
+                        }
+                        
+                        const stData = await stResp.json();
+                        const st = stData.data ? stData.data : stData;
+                        
+                        addDebug(`Status yoxlanışı ${checkCount}: ${JSON.stringify(st)}`);
+                        
+                        let status, paidAmount;
+                        
+                        if (st.info) {
+                            status = st.info.status;
+                            paidAmount = Number(st.info.pay_amount) || 0;
+                        } else {
+                            status = st.status;
+                            paidAmount = Number(st.paid) || 0;
+                        }
+                        
+                        const requiredAmount = Number(total);
+                        addDebug(`Status: ${status}, Ödənilən: ${paidAmount}, Tələb olunan: ${requiredAmount}`);
+                        
+                        if (status === "completed" || status === "payment is completed") {
+                            if (paidAmount >= requiredAmount) {
+                                clearInterval(interval);
+                                statusDiv.textContent = t('status_paid');
+                                addDebug("Ödəniş tamamlandı, çek çap olunur...");
+                                
+                                // Çek çap et
+                                const orderDataForPrint = {
+                                    items: cart,
+                                    amount: total,
+                                    bonus: bonus,
+                                    hardware_uuid: uuid
+                                };
+                                
+                                const printResult = await printReceipt(orderDataForPrint);
+                                
+                                if (printResult.success) {
+                                    statusDiv.textContent = t('status_printed');
+                                } else {
+                                    statusDiv.textContent = t('status_print_error');
+                                }
+                                
+                                // Sifariş göndər
+                                try {
+                                    const orderData = {
+                                        items: cart,
+                                        amount: total,
+                                        payment_type: "cash",
+                                        hardware_uuid: uuid
+                                    };
+                                    
+                                    addDebug(`Sifariş göndərilir: ${JSON.stringify(orderData)}`);
+                                    
+                                    const orderResp = await fetch("http://127.0.0.1:8000/api/orders", {
+                                        method: "POST",
+                                        headers: { "Content-Type": "application/json" },
+                                        body: JSON.stringify(orderData)
+                                    });
+                                    
+                                    addDebug(`Sifariş API cavabı: ${orderResp.status}`);
+                                    
+                                    if (orderResp.ok) {
+                                        const orderResult = await orderResp.json();
+                                        addDebug(`Sifariş uğurla göndərildi: ${JSON.stringify(orderResult)}`);
+                                        statusDiv.textContent = t('status_order_success');
+                                        statusDiv.classList.remove('error');
+                                        
+                                        sessionStorage.removeItem('selectionsForPayment');
+                                        sessionStorage.removeItem('loyaltyBonus');
+                                        setTimeout(() => window.location.href = "index.html", 2000);
+                                    } else {
+                                        let errorDetails = `Status: ${orderResp.status}`;
+                                        try {
+                                            const errorData = await orderResp.json();
+                                            errorDetails += `, Data: ${JSON.stringify(errorData)}`;
+                                        } catch (e) {
+                                            const errorText = await orderResp.text();
+                                            errorDetails += `, Text: ${errorText}`;
+                                        }
+                                        throw new Error(errorDetails);
+                                    }
+                                } catch (orderError) {
+                                    addDebug(`Sifariş xətası: ${orderError.message}`);
+                                    statusDiv.textContent = t('status_order_fail');
+                                    statusDiv.classList.add('error');
+                                }
+                            } else {
+                                statusDiv.textContent = t('status_not_enough', { paid: paidAmount.toFixed(2), required: requiredAmount.toFixed(2) });
+                            }
+                        } else if (["error", "jam", "full", "reject", "cancelled"].includes(status)) {
+                            clearInterval(interval);
+                            statusDiv.textContent = t('status_device_error', { status: status });
+                            statusDiv.classList.add('error');
+                            payBtn.disabled = false;
+                            addDebug(`Avadanlıq xətası: ${status}`);
+                        } else if (["waiting", "pending", "accepting", "paying"].includes(status)) {
+                            statusDiv.textContent = paidAmount > 0 
+                                ? t('status_partial', { paid: paidAmount.toFixed(2), remaining: (requiredAmount - paidAmount).toFixed(2) })
+                                : t('status_waiting', { required: requiredAmount.toFixed(2) });
+                        } else {
+                            statusDiv.textContent = t('status_unknown', { status: status || "naməlum" });
+                            if (paidAmount > 0) {
+                                statusDiv.textContent += ` (${t('status_unknown_paid', { paid: paidAmount.toFixed(2) })} AZN)`;
+                            }
+                        }
+                        
+                        errorCount = 0;
+                        
+                    } catch (e) {
+                        errorCount++;
+                        addDebug(`Status yoxlanış xətası ${errorCount}: ${e.message}`);
+                        
+                        if (errorCount > 5) {
+                            clearInterval(interval);
+                            statusDiv.textContent = t('status_device_disconnect');
+                            statusDiv.classList.add('error');
+                            payBtn.disabled = false;
+                            addDebug("Çox sayda xəta, proses dayandırıldı");
+                        }
+                    }
+                }, 1000); 
+                
+            } catch (e) {
+                addDebug(`Əsas xəta: ${e.message}`);
+                statusDiv.textContent = t('status_hardware_fail');
+                statusDiv.classList.add('error');
+                payBtn.disabled = false;
+            }
+        };
+    });
+</script>
+</body>
+
+</html>

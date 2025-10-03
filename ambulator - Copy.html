@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <title data-translate="page_title">Ambulator Xidmətlər - Kiosk</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f4f7f9; min-height: 100vh; height: auto; overflow-y: auto; }
+        body, html { overflow-y: auto; }
+        .kiosk-container { overflow: visible; }
+        .big-back-button { position: fixed; top: 25px; left: 25px; z-index: 2000; padding: 15px 30px; font-size: 1.1rem; font-weight: 700; color: #343a40; background-color: #fff; border: 2px solid #dee2e6; border-radius: 50px; text-decoration: none; display: flex; align-items: center; gap: 10px; box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1); transition: all 0.3s ease; }
+        .big-back-button:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15); background-color: #f8f9fa; }
+        .big-back-button i { margin-right: 5px; }
+        .language-switcher { text-align: right; margin: 10px 20px 0 0; }
+        .language-btn { background: #f0f0f0; border: 1px solid #007bff33; color: #007bff; border-radius: 6px; padding: 6px 16px; margin-left: 6px; font-weight: bold; cursor: pointer; transition: background 0.2s, color 0.2s; }
+        .language-btn.active { background: #007bff; color: #fff; }
+        .center-logo { width: 100vw; display: flex; align-items: center; justify-content: center; margin-top: 30px; margin-bottom: 10px; }
+        .kiosk-container { display: grid; grid-template-columns: 240px 1fr; grid-template-rows: 1fr auto; min-height: 100vh; height: auto; width: 100%; padding-bottom: 90px; }
+        .category-nav { grid-area: 1 / 1 / 2 / 2; background-color: #ffffff; padding: 80px 0 25px 0; display: flex; flex-direction: column; align-items: center; gap: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); overflow-y: auto; }
+        .category-nav-item { font-size: 1.1em; font-weight: 600; padding: 15px 10px; border-radius: 10px; cursor: pointer; transition: all 0.2s; text-align: center; width: 90%; color: #495057; border: 2px solid transparent; }
+        .category-nav-item.active { background-color: #007bff; color: white; }
+        .category-nav-item:not(.active):hover { background-color: #f8f9fa; }
+        #sub-category-container { width: 90%; margin-top: 5px; }
+        .sub-category-item { font-size: 1em; font-weight: 500; padding: 12px 10px; margin-top: 5px; background-color: #f8f9fa; border-radius: 10px; cursor: pointer; transition: all 0.2s; text-align: center; width: 100%; color: #495057; border: 2px solid transparent; }
+        .sub-category-item.active { background-color: #4da3ff; color: white; }
+        .sub-category-item:not(.active):hover { background-color: #e9ecef; }
+        .menu-grid-container { grid-area: 1 / 2 / 2 / 3; padding: 10px 10px; display: flex; flex-direction: column; overflow: hidden; }
+        .menu-header { margin-bottom: 20px; text-align: right; padding-top: 15px; display: flex; align-items: center; justify-content: flex-end; gap: 24px; }
+        #menu-title { font-size: 2.5em; font-weight: 800; color: #343a40; margin: 0; display: inline-block; }
+        .kiosk-menu-list { flex-grow: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 15px; padding: 10px 2px; align-items: start; }
+        .kiosk-menu-item { background: #fff; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; align-items: center; transition: 0.2s transform, 0.2s box-shadow; border: 1px solid #dee2e6; text-align: center; }
+        .kiosk-menu-item:hover { transform: translateY(-8px); box-shadow: 0 12px 30px 0 rgba(0, 123, 255, 0.12); border-color: #007bff; }
+        .item-icon { font-size: 2.2rem; color: #007bff; margin-bottom: 10px; }
+        .item-name { margin-bottom: 4px; font-size: 1em; font-weight: 700; color: #343a40; }
+        .item-desc { font-size: 0.8em; color: #6c757d; margin-bottom: 8px; flex-grow: 1; }
+        .item-price { font-size: 1em; color: #28a745; font-weight: 700; margin-bottom: 10px; }
+        .select-btn { background-color: #007bff; color: white; border: none; font-weight: 600; padding: 6px 18px; border-radius: 50px; cursor: pointer; transition: 0.2s; font-size: 0.95em; }
+        .select-btn:hover { background-color: #0056b3; }
+        .summary-footer {
+  grid-area: 2 / 1 / 3 / 3;
+  background-color: #ffffff;
+  color: #343a40;
+  padding: 20px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid #dee2e6;
+  box-shadow: 0 -5px 20px rgba(0,0,0,0.1);
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  z-index: 100;
+}
+.summary-footer .cancel-btn, .summary-footer .next-btn {
+  background-color: #dc3545;
+  color: white;
+  border: none;
+  border-radius: 50px;
+  width: 90px;
+  height: 60px;
+  font-size: 1.3em;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  padding: 0 10px;
+}
+.summary-footer .next-btn { background-color: #28a745; }
+        .summary-footer .amount-section span { font-size: 1.1em; color: #6c757d; }
+        .summary-footer .amount-section div { font-size: 2.2em; font-weight: 700; }
+    </style>
+</head>
+<body>
+    <div class="language-switcher">
+        <button class="language-btn" data-language-switch="az">AZ</button>
+        <button class="language-btn" data-language-switch="en">EN</button>
+        <button class="language-btn" data-language-switch="ru">RU</button>
+    </div>
+    <a href="self-pay-options.html" class="big-back-button"><i class="fas fa-arrow-left"></i> <span data-translate="back">Geri Qayıt</span></a>
+    <div class="kiosk-container">
+        <nav class="category-nav" id="category-nav"></nav>
+        <main class="menu-grid-container">
+            <div class="menu-header"><h1 id="menu-title" data-translate="services">Xidmətlər</h1></div>
+            <div class="kiosk-menu-list" id="menu-list"></div>
+        </main>
+        <footer class="summary-footer">
+            <div id="selected-services-info" style="font-size:1.1em; color:#007bff; font-weight:600;"></div>
+            <div class="amount-section"><span data-translate="total">Yekun Məbləğ</span><div id="cart-total">0.00 AZN</div></div>
+            <button class="next-btn" title="Davam et" id="proceed-btn"><span data-translate="continue">→</span></button>
+        </footer>
+    </div>
+    <script src="language.js"></script>
+    <script>
+        window.pageTranslations = {
+            az: {
+                page_title: "Ambulator Xidmətlər - Kiosk",
+                back: "Geri Qayıt",
+                services: "Xidmətlər",
+                cancel: "Ləğv et",
+                total: "Yekun Məbləğ",
+                continue: "Davam et",
+                select: "Seç",
+                not_selected: "Heç bir xidmət seçilməyib!",
+                // Kateqoriyalar və alt kateqoriyalar
+                all: "Bütün Xidmətlər",
+                checkup: "Check-up Paketlər",
+                consultation: "Həkim Müayinələr",
+                lab: "Laborator Analizlər",
+                diagnostic: "Diaqnostik Müayinələr",
+                stomatology: "Stomatologiya",
+                cosmetology: "Kosmetologiya",
+                physiotherapy: "Fizioterapiya",
+                procedure: "Digər Prosedurlar",
+                terapevt: "Terapevt",
+                kardioloq: "Kardioloq",
+                pediatr: "Pediatr",
+                cerrah: "Cərrah",
+                nevroloq: "Nevroloq",
+                endokrinoloq: "Endokrinoloq",
+                oftalmoloq: "Oftalmoloq",
+                lor: "LOR",
+                qan: "Qan Analizlər",
+                sidik: "Sidik Analizlər",
+                rentgen: "Rentgen",
+                usm: "USM",
+                ekq: "EKQ",
+                mrt: "MRT",
+                endoskopiya: "Endoskopiya",
+                terapiya: "Terapiya",
+                gigiyena: "Gigiyena",
+                deri_qullugu: "Dəri qulluğu",
+                lazer: "Lazer",
+                inyeksiya: "İnyeksiya",
+                sargi: "Sarğı",
+                hamisi: "Hamısı",
+                service_1_name: "Terapevt müayinəsi",
+                service_1_desc: "İlkin müayinə, diaqnoz və müalicə təyinatı.",
+                service_2_name: "Kardioloq müayinəsi",
+                service_2_desc: "Ürək-damar sistemi xəstəliklərinin diaqnostikası.",
+                service_3_name: "Pediatr müayinəsi",
+                service_3_desc: "Uşaq sağlamlığı və xəstəliklərin profilaktikası.",
+                service_4_name: "Cərrah konsultasiyası",
+                service_4_desc: "Cərrahi müdaxilə ehtiyacının qiymətləndirilməsi.",
+                service_7_name: "Nevroloq müayinəsi",
+                service_7_desc: "Sinir sistemi xəstəliklərinin diaqnostikası və müalicəsi.",
+                service_8_name: "Endokrinoloq müayinəsi",
+                service_8_desc: "Hormonal pozğunluqlar və şəkərli diabetin müalicəsi.",
+                service_9_name: "Oftalmoloq müayinəsi",
+                service_9_desc: "Göz xəstəliklərinin diaqnostikası və görmənin yoxlanılması.",
+                service_15_name: "LOR müayinəsi",
+                service_15_desc: "Qulaq, burun və boğaz xəstəliklərinin müalicəsi.",
+                service_10_name: "Ümumi Qan Analizi",
+                service_10_desc: "Qanın formalı elementlərinin və hemoglobinin təyini.",
+                service_11_name: "Biokimyəvi Qan Analizi",
+                service_11_desc: "Qaraciyər, böyrək və s. orqanların funksional vəziyyəti.",
+                service_12_name: "Qanda Şəkərin Təyini",
+                service_12_desc: "Diabet riskinin və mövcud vəziyyətin yoxlanılması.",
+                service_13_name: "Ümumi Sidik Analizi",
+                service_13_desc: "Böyrəklər və sidik-ifrazat sisteminin qiymətləndirilməsi.",
+                service_14_name: "Hepatit B/C markerləri",
+                service_14_desc: "Hepatit viruslarına qarşı anticisimlərin yoxlanılması.",
+                service_16_name: "Vitamin D analizi",
+                service_16_desc: "Orqanizmdə Vitamin D səviyyəsinin təyini.",
+                service_20_name: "Rentgen (1 proyeksiyalı)",
+                service_20_desc: "Sümüklərin, ağciyərlərin rentgenoqrafiyası.",
+                service_21_name: "Ultrasəs Müayinəsi (USM)",
+                service_21_desc: "Daxili orqanların vizualizasiyası.",
+                service_22_name: "Elektrokardioqramma (EKQ)",
+                service_22_desc: "Ürəyin elektrik aktivliyinin qeydə alınması.",
+                service_23_name: "Maqnit-Rezonans Tomoqrafiya",
+                service_23_desc: "Yumşaq toxumaların detallı görüntülənməsi (MRT).",
+                service_24_name: "Endoskopiya (Qastroskopiya)",
+                service_24_desc: "Mədə və onikibarmaq bağırsağın daxili müayinəsi.",
+                service_40_name: "Dişin müalicəsi (Plomb)",
+                service_40_desc: "Kariyesin müalicəsi və yüksək keyfiyyətli plomb qoyulması.",
+                service_41_name: "Diş daşlarının təmizlənməsi",
+                service_41_desc: "Ultrasəs və AirFlow ilə tam gigiyenik təmizlik.",
+                service_42_name: "Kanal müalicəsi",
+                service_42_desc: "Diş kanallarının təmizlənməsi və doldurulması.",
+                service_50_name: "Üzün təmizlənməsi",
+                service_50_desc: "Dərinin peşəkar təmizlənməsi və məsamələrin açılması.",
+                service_51_name: "Lazer Epilyasiyası (bir zona)",
+                service_51_desc: "Son nəsil diod lazer aparatı ilə arzuolunmaz tüklər.",
+                service_60_name: "Fizioterapiya (1 seans)",
+                service_60_desc: "Elektroforez, ultrasəs terapiyası və s. kimi müalicəvi prosedurlar.",
+                service_61_name: "Müalicəvi Masaj (Bel)",
+                service_61_desc: "Onurğa və əzələ gərginliyini aradan qaldıran peşəkar masaj.",
+                service_70_name: "Standart Check-up",
+                service_70_desc: "Ümumi sağlamlıq vəziyyətini yoxlamaq üçün baza müayinə paketi.",
+                service_71_name: "Kardio Check-up",
+                service_71_desc: "Ürək-damar sisteminin tam və dərinləşdirilmiş yoxlanılması.",
+                service_30_name: "Əzələdaxili İnyeksiya",
+                service_30_desc: "Dərman preparatının əzələ daxilinə yeridilməsi.",
+                service_32_name: "Sadə Sarğı",
+                service_32_desc: "Kiçik yaraların təmizlənməsi və steril sarğı ilə bağlanması.",
+                selected_services: "Seçildi: {count} xidmət"
+            },
+            en: {
+                page_title: "Outpatient Services - Kiosk",
+                back: "Go Back",
+                services: "Services",
+                cancel: "Cancel",
+                total: "Total Amount",
+                continue: "Continue",
+                select: "Select",
+                not_selected: "No service selected!",
+                all: "All Services",
+                checkup: "Check-up Packages",
+                consultation: "Doctor Consultations",
+                lab: "Laboratory Tests",
+                diagnostic: "Diagnostic Tests",
+                stomatology: "Stomatology",
+                cosmetology: "Cosmetology",
+                physiotherapy: "Physiotherapy",
+                procedure: "Other Procedures",
+                terapevt: "Therapist",
+                kardioloq: "Cardiologist",
+                pediatr: "Pediatrician",
+                cerrah: "Surgeon",
+                nevroloq: "Neurologist",
+                endokrinoloq: "Endocrinologist",
+                oftalmoloq: "Ophthalmologist",
+                lor: "ENT",
+                qan: "Blood Tests",
+                sidik: "Urine Tests",
+                rentgen: "X-ray",
+                usm: "Ultrasound",
+                ekq: "ECG",
+                mrt: "MRI",
+                endoskopiya: "Endoscopy",
+                terapiya: "Therapy",
+                gigiyena: "Hygiene",
+                deri_qullugu: "Skin Care",
+                lazer: "Laser",
+                inyeksiya: "Injection",
+                sargi: "Bandage",
+                hamisi: "All",
+                service_1_name: "Therapist examination",
+                service_1_desc: "Initial examination, diagnosis and treatment prescription.",
+                service_2_name: "Cardiologist examination",
+                service_2_desc: "Diagnosis of cardiovascular diseases.",
+                service_3_name: "Pediatrician examination",
+                service_3_desc: "Child health and disease prevention.",
+                service_4_name: "Surgical consultation",
+                service_4_desc: "Assessment of the need for surgical intervention.",
+                service_7_name: "Neurologist examination",
+                service_7_desc: "Diagnosis and treatment of nervous system diseases.",
+                service_8_name: "Endocrinologist examination",
+                service_8_desc: "Treatment of hormonal disorders and diabetes.",
+                service_9_name: "Ophthalmologist examination",
+                service_9_desc: "Diagnosis of eye diseases and vision check.",
+                service_15_name: "ENT examination",
+                service_15_desc: "Treatment of ear, nose and throat diseases.",
+                service_10_name: "Complete Blood Count",
+                service_10_desc: "Determination of blood elements and hemoglobin.",
+                service_11_name: "Biochemical Blood Test",
+                service_11_desc: "Functional state of liver, kidneys, etc.",
+                service_12_name: "Blood Sugar Test",
+                service_12_desc: "Checking diabetes risk and current status.",
+                service_13_name: "Urinalysis",
+                service_13_desc: "Assessment of kidneys and urinary system.",
+                service_14_name: "Hepatitis B/C markers",
+                service_14_desc: "Testing for antibodies to hepatitis viruses.",
+                service_16_name: "Vitamin D analysis",
+                service_16_desc: "Determination of Vitamin D level in the body.",
+                service_20_name: "X-ray (1 projection)",
+                service_20_desc: "X-ray of bones, lungs.",
+                service_21_name: "Ultrasound Examination (USM)",
+                service_21_desc: "Visualization of internal organs.",
+                service_22_name: "Electrocardiogram (ECG)",
+                service_22_desc: "Recording the electrical activity of the heart.",
+                service_23_name: "Magnetic Resonance Imaging",
+                service_23_desc: "Detailed imaging of soft tissues (MRI).",
+                service_24_name: "Endoscopy (Gastroscopy)",
+                service_24_desc: "Internal examination of the stomach and duodenum.",
+                service_40_name: "Tooth treatment (Filling)",
+                service_40_desc: "Treatment of caries and high-quality filling.",
+                service_41_name: "Teeth cleaning",
+                service_41_desc: "Complete hygienic cleaning with ultrasound and AirFlow.",
+                service_42_name: "Root canal treatment",
+                service_42_desc: "Cleaning and filling of tooth canals.",
+                service_50_name: "Facial cleansing",
+                service_50_desc: "Professional skin cleansing and pore opening.",
+                service_51_name: "Laser Epilation (one zone)",
+                service_51_desc: "Unwanted hair removal with diode laser.",
+                service_60_name: "Physiotherapy (1 session)",
+                service_60_desc: "Electrophoresis, ultrasound therapy, etc.",
+                service_61_name: "Therapeutic Massage (Back)",
+                service_61_desc: "Professional massage relieving spine and muscle tension.",
+                service_70_name: "Standard Check-up",
+                service_70_desc: "Basic examination package for general health check.",
+                service_71_name: "Cardio Check-up",
+                service_71_desc: "Comprehensive cardiovascular system check.",
+                service_30_name: "Intramuscular Injection",
+                service_30_desc: "Injection of medication into the muscle.",
+                service_32_name: "Simple Bandage",
+                service_32_desc: "Cleaning small wounds and applying a sterile bandage.",
+                selected_services: "Selected: {count} service(s)"
+            },
+            ru: {
+                page_title: "Амбулаторные услуги - Киоск",
+                back: "Назад",
+                services: "Услуги",
+                cancel: "Отмена",
+                total: "Итоговая сумма",
+                continue: "Продолжить",
+                select: "Выбрать",
+                not_selected: "Ни одна услуга не выбрана!",
+                all: "Все услуги",
+                checkup: "Check-up пакеты",
+                consultation: "Прием врачей",
+                lab: "Лабораторные анализы",
+                diagnostic: "Диагностические исследования",
+                stomatology: "Стоматология",
+                cosmetology: "Косметология",
+                physiotherapy: "Физиотерапия",
+                procedure: "Другие процедуры",
+                terapevt: "Терапевт",
+                kardioloq: "Кардиолог",
+                pediatr: "Педиатр",
+                cerrah: "Хирург",
+                nevroloq: "Невролог",
+                endokrinoloq: "Эндокринолог",
+                oftalmoloq: "Офтальмолог",
+                lor: "ЛОР",
+                qan: "Анализы крови",
+                sidik: "Анализы мочи",
+                rentgen: "Рентген",
+                usm: "УЗИ",
+                ekq: "ЭКГ",
+                mrt: "МРТ",
+                endoskopiya: "Эндоскопия",
+                terapiya: "Терапия",
+                gigiyena: "Гигиена",
+                deri_qullugu: "Уход за кожей",
+                lazer: "Лазер",
+                inyeksiya: "Инъекция",
+                sargi: "Повязка",
+                hamisi: "Все",
+                service_1_name: "Осмотр терапевта",
+                service_1_desc: "Первичный осмотр, диагностика и назначение лечения.",
+                service_2_name: "Осмотр кардиолога",
+                service_2_desc: "Диагностика заболеваний сердечно-сосудистой системы.",
+                service_3_name: "Осмотр педиатра",
+                service_3_desc: "Здоровье ребенка и профилактика заболеваний.",
+                service_4_name: "Консультация хирурга",
+                service_4_desc: "Оценка необходимости хирургического вмешательства.",
+                service_7_name: "Осмотр невролога",
+                service_7_desc: "Диагностика и лечение заболеваний нервной системы.",
+                service_8_name: "Осмотр эндокринолога",
+                service_8_desc: "Лечение гормональных нарушений и диабета.",
+                service_9_name: "Осмотр офтальмолога",
+                service_9_desc: "Диагностика глазных болезней и проверка зрения.",
+                service_15_name: "Осмотр ЛОР-врача",
+                service_15_desc: "Лечение заболеваний уха, горла и носа.",
+                service_10_name: "Общий анализ крови",
+                service_10_desc: "Определение форменных элементов крови и гемоглобина.",
+                service_11_name: "Биохимический анализ крови",
+                service_11_desc: "Функциональное состояние печени, почек и др.",
+                service_12_name: "Определение сахара в крови",
+                service_12_desc: "Проверка риска диабета и текущего состояния.",
+                service_13_name: "Общий анализ мочи",
+                service_13_desc: "Оценка состояния почек и мочевыделительной системы.",
+                service_14_name: "Маркер гепатита B/C",
+                service_14_desc: "Проверка антител к вирусам гепатита.",
+                service_16_name: "Анализ витамина D",
+                service_16_desc: "Определение уровня витамина D в организме.",
+                service_20_name: "Рентген (1 проекция)",
+                service_20_desc: "Рентген костей, легких.",
+                service_21_name: "УЗИ (ультразвуковое исследование)",
+                service_21_desc: "Визуализация внутренних органов.",
+                service_22_name: "Электрокардиограмма (ЭКГ)",
+                service_22_desc: "Регистрация электрической активности сердца.",
+                service_23_name: "Магнитно-резонансная томография",
+                service_23_desc: "Детальное изображение мягких тканей (МРТ).",
+                service_24_name: "Эндоскопия (гастроскопия)",
+                service_24_desc: "Внутреннее обследование желудка и двенадцатиперстной кишки.",
+                service_40_name: "Лечение зуба (пломба)",
+                service_40_desc: "Лечение кариеса и установка качественной пломбы.",
+                service_41_name: "Чистка зубов",
+                service_41_desc: "Полная гигиеническая чистка с ультразвуком и AirFlow.",
+                service_42_name: "Лечение каналов зуба",
+                service_42_desc: "Чистка и пломбирование каналов зуба.",
+                service_50_name: "Чистка лица",
+                service_50_desc: "Профессиональная чистка кожи и открытие пор.",
+                service_51_name: "Лазерная эпиляция (одна зона)",
+                service_51_desc: "Удаление нежелательных волос диодным лазером.",
+                service_60_name: "Физиотерапия (1 сеанс)",
+                service_60_desc: "Электрофорез, ультразвуковая терапия и др.",
+                service_61_name: "Лечебный массаж (поясница)",
+                service_61_desc: "Профессиональный массаж для снятия напряжения спины и мышц.",
+                service_70_name: "Стандартный Check-up",
+                service_70_desc: "Базовый пакет обследования для проверки общего состояния здоровья.",
+                service_71_name: "Кардио Check-up",
+                service_71_desc: "Полная и углубленная проверка сердечно-сосудистой системы.",
+                service_30_name: "Внутримышечная инъекция",
+                service_30_desc: "Введение препарата в мышцу.",
+                service_32_name: "Простая повязка",
+                service_32_desc: "Обработка мелких ран и наложение стерильной повязки.",
+                selected_services: "Выбрано: {count} услуга(и)"
+            }
+        };
+        document.addEventListener('DOMContentLoaded', () => {
+            const lang = localStorage.getItem('selectedLanguage') || 'az';
+            const services = [ {id: 1, ad: "Terapevt müayinəsi", qiymet: 1.00, kateqoriya: "consultation", alt_kateqoriya: 'terapevt', icon: "fa-solid fa-stethoscope", terkibi: "İlkin müayinə, diaqnoz və müalicə təyinatı."}, {id: 2, ad: "Kardioloq müayinəsi", qiymet: 70.00, kateqoriya: "consultation", alt_kateqoriya: 'kardioloq', icon: "fa-solid fa-heart-pulse", terkibi: "Ürək-damar sistemi xəstəliklərinin diaqnostikası."}, {id: 3, ad: "Pediatr müayinəsi", qiymet: 60.00, kateqoriya: "consultation", alt_kateqoriya: 'pediatr', icon: "fa-solid fa-child-reaching", terkibi: "Uşaq sağlamlığı və xəstəliklərin profilaktikası."}, {id: 4, ad: "Cərrah konsultasiyası", qiymet: 80.00, kateqoriya: "consultation", alt_kateqoriya: 'cerrah', icon: "fa-solid fa-user-doctor", terkibi: "Cərrahi müdaxilə ehtiyacının qiymətləndirilməsi."}, {id: 7, ad: "Nevroloq müayinəsi", qiymet: 70.00, kateqoriya: "consultation", alt_kateqoriya: 'nevroloq', icon: "fa-solid fa-brain", terkibi: "Sinir sistemi xəstəliklərinin diaqnostikası və müalicəsi."}, {id: 8, ad: "Endokrinoloq müayinəsi", qiymet: 65.00, kateqoriya: "consultation", alt_kateqoriya: 'endokrinoloq', icon: "fa-solid fa-person-dots-from-line", terkibi: "Hormonal pozğunluqlar və şəkərli diabetin müalicəsi."}, {id: 9, ad: "Oftalmoloq müayinəsi", qiymet: 55.00, kateqoriya: "consultation", alt_kateqoriya: 'oftalmoloq', icon: "fa-solid fa-eye", terkibi: "Göz xəstəliklərinin diaqnostikası və görmənin yoxlanılması."}, {id: 15, ad: "LOR müayinəsi", qiymet: 50.00, kateqoriya: "consultation", alt_kateqoriya: 'lor', icon: "fa-solid fa-ear-listen", terkibi: "Qulaq, burun və boğaz xəstəliklərinin müalicəsi."}, {id: 10, ad: "Ümumi Qan Analizi", qiymet: 25.00, kateqoriya: "lab", alt_kateqoriya: 'qan', icon: "fa-solid fa-vial", terkibi: "Qanın formalı elementlərinin və hemoglobinin təyini."}, {id: 11, ad: "Biokimyəvi Qan Analizi", qiymet: 45.00, kateqoriya: "lab", alt_kateqoriya: 'qan', icon: "fa-solid fa-flask-vial", terkibi: "Qaraciyər, böyrək və s. orqanların funksional vəziyyəti."}, {id: 12, ad: "Qanda Şəkərin Təyini", qiymet: 15.00, kateqoriya: "lab", alt_kateqoriya: 'qan', icon: "fa-solid fa-droplet", terkibi: "Diabet riskinin və mövcud vəziyyətin yoxlanılması."}, {id: 13, ad: "Ümumi Sidik Analizi", qiymet: 20.00, kateqoriya: "lab", alt_kateqoriya: 'sidik', icon: "fa-solid fa-prescription-bottle", terkibi: "Böyrəklər və sidik-ifrazat sisteminin qiymətləndirilməsi."}, {id: 14, ad: "Hepatit B/C markerləri", qiymet: 40.00, kateqoriya: "lab", alt_kateqoriya: 'qan', icon: "fa-solid fa-virus-covid", terkibi: "Hepatit viruslarına qarşı anticisimlərin yoxlanılması."}, {id: 16, ad: "Vitamin D analizi", qiymet: 35.00, kateqoriya: "lab", alt_kateqoriya: 'qan', icon: "fa-solid fa-sun", terkibi: "Orqanizmdə Vitamin D səviyyəsinin təyini."}, {id: 20, ad: "Rentgen (1 proyeksiyalı)", qiymet: 35.00, kateqoriya: "diagnostic", alt_kateqoriya: 'rentgen', icon: "fa-solid fa-bone", terkibi: "Sümüklərin, ağciyərlərin rentgenoqrafiyası."}, {id: 21, ad: "Ultrasəs Müayinəsi (USM)", qiymet: 50.00, kateqoriya: "diagnostic", alt_kateqoriya: 'usm', icon: "fa-solid fa-wave-square", terkibi: "Daxili orqanların vizualizasiyası."}, {id: 22, ad: "Elektrokardioqramma (EKQ)", qiymet: 30.00, kateqoriya: "diagnostic", alt_kateqoriya: 'ekq', icon: "fa-solid fa-chart-line", terkibi: "Ürəyin elektrik aktivliyinin qeydə alınması."}, {id: 23, ad: "Maqnit-Rezonans Tomoqrafiya", qiymet: 200.00, kateqoriya: "diagnostic", alt_kateqoriya: 'mrt', icon: "fa-solid fa-person-rays", terkibi: "Yumşaq toxumaların detallı görüntülənməsi (MRT)."}, {id: 24, ad: "Endoskopiya (Qastroskopiya)", qiymet: 120.00, kateqoriya: "diagnostic", alt_kateqoriya: 'endoskopiya', icon: "fa-solid fa-camera", terkibi: "Mədə və onikibarmaq bağırsağın daxili müayinəsi."}, {id: 40, ad: "Dişin müalicəsi (Plomb)", qiymet: 40.00, kateqoriya: "stomatology", alt_kateqoriya: 'terapiya', icon: "fa-solid fa-tooth", terkibi: "Kariyesin müalicəsi və yüksək keyfiyyətli plomb qoyulması."}, {id: 41, ad: "Diş daşlarının təmizlənməsi", qiymet: 50.00, kateqoriya: "stomatology", alt_kateqoriya: 'gigiyena', icon: "fa-solid fa-teeth-open", terkibi: "Ultrasəs və AirFlow ilə tam gigiyenik təmizlik."}, {id: 42, ad: "Kanal müalicəsi", qiymet: 90.00, kateqoriya: "stomatology", alt_kateqoriya: 'terapiya', icon: "fa-solid fa-screwdriver-wrench", terkibi: "Diş kanallarının təmizlənməsi və doldurulması."}, {id: 50, ad: "Üzün təmizlənməsi", qiymet: 60.00, kateqoriya: "cosmetology", alt_kateqoriya: 'deri_qullugu', icon: "fa-solid fa-face-smile-beam", terkibi: "Dərinin peşəkar təmizlənməsi və məsamələrin açılması."}, {id: 51, ad: "Lazer Epilyasiyası (bir zona)", qiymet: 25.00, kateqoriya: "cosmetology", alt_kateqoriya: 'lazer', icon: "fa-solid fa-spa", terkibi: "Son nəsil diod lazer aparatı ilə arzuolunmaz tüklər."}, {id: 60, ad: "Fizioterapiya (1 seans)", qiymet: 40.00, kateqoriya: "physiotherapy", alt_kateqoriya: null, icon: "fa-solid fa-bolt", terkibi: "Elektroforez, ultrasəs terapiyası və s. kimi müalicəvi prosedurlar."}, {id: 61, ad: "Müalicəvi Masaj (Bel)", qiymet: 30.00, kateqoriya: "physiotherapy", alt_kateqoriya: null, icon: "fa-solid fa-person-running", terkibi: "Onurğa və əzələ gərginliyini aradan qaldıran peşəkar masaj."}, {id: 70, ad: "Standart Check-up", qiymet: 150.00, kateqoriya: "checkup", alt_kateqoriya: null, icon: "fa-solid fa-file-waveform", terkibi: "Ümumi sağlamlıq vəziyyətini yoxlamaq üçün baza müayinə paketi."}, {id: 71, ad: "Kardio Check-up", qiymet: 250.00, kateqoriya: "checkup", alt_kateqoriya: null, icon: "fa-solid fa-heart-circle-check", terkibi: "Ürək-damar sisteminin tam və dərinləşdirilmiş yoxlanılması."}, {id: 30, ad: "Əzələdaxili İnyeksiya", qiymet: 10.00, kateqoriya: "procedure", alt_kateqoriya: 'inyeksiya', icon: "fa-solid fa-syringe", terkibi: "Dərman preparatının əzələ daxilinə yeridilməsi."}, {id: 32, ad: "Sadə Sarğı", qiymet: 15.00, kateqoriya: "procedure", alt_kateqoriya: 'sargi', icon: "fa-solid fa-bandage", terkibi: "Kiçik yaraların təmizlənməsi və steril sarğı ilə bağlanması."} ];
+            const kateqoriyalar = [ {id: 'all', ad: 'Bütün Xidmətlər'}, {id: 'checkup', ad: 'Check-up Paketlər'}, {id: 'consultation', ad: 'Həkim Müayinələr'}, {id: 'lab', ad: 'Laborator Analizlər'}, {id: 'diagnostic', ad: 'Diaqnostik Müayinələr'}, {id: 'stomatology', ad: 'Stomatologiya'}, {id: 'cosmetology', ad: 'Kosmetologiya'}, {id: 'physiotherapy', ad: 'Fizioterapiya'}, {id: 'procedure', ad: 'Digər Prosedurlar'} ];
+            const alt_kateqoriyalar = { 'consultation': [ {id: 'all', ad: 'Hamısı'}, {id: 'terapevt', ad: 'Terapevt'}, {id: 'kardioloq', ad: 'Kardioloq'}, {id: 'pediatr', ad: 'Pediatr'}, {id: 'cerrah', ad: 'Cərrah'}, {id: 'nevroloq', ad: 'Nevroloq'}, {id: 'endokrinoloq', ad: 'Endokrinoloq'}, {id: 'oftalmoloq', ad: 'Oftalmoloq'}, {id: 'lor', ad: 'LOR'} ], 'lab': [ {id: 'all', ad: 'Hamısı'}, {id: 'qan', ad: 'Qan Analizlər'}, {id: 'sidik', ad: 'Sidik Analizlər'} ], 'diagnostic': [ {id: 'all', ad: 'Hamısı'}, {id: 'rentgen', ad: 'Rentgen'}, {id: 'usm', ad: 'USM'}, {id: 'ekq', ad: 'EKQ'}, {id: 'mrt', ad: 'MRT'}, {id: 'endoskopiya', ad: 'Endoskopiya'}], 'stomatology': [ {id: 'all', ad: 'Hamısı'}, {id: 'terapiya', ad: 'Terapiya'}, {id: 'gigiyena', ad: 'Gigiyena'} ], 'cosmetology': [ {id: 'all', ad: 'Hamısı'}, {id: 'deri_qullugu', ad: 'Dəri qulluğu'}, {id: 'lazer', ad: 'Lazer'} ], 'procedure': [ {id: 'all', ad: 'Hamısı'}, {id: 'inyeksiya', ad: 'İnyeksiya'}, {id: 'sargi', ad: 'Sarğı'} ] };
+            let cart = []; let activeCategory = 'all'; let activeSubCategory = 'all';
+            const menuList = document.getElementById('menu-list'); const cartTotalElement = document.getElementById('cart-total');
+            const categoryNav = document.getElementById('category-nav'); const menuTitle = document.getElementById('menu-title');
+            function t(key) {
+                const l = document.documentElement.lang || 'az';
+                return (window.pageTranslations[l] && window.pageTranslations[l][key]) || key;
+            }
+            function updateCartTotal() { const total = cart.reduce((sum, item) => sum + item.qiymet * item.quantity, 0); cartTotalElement.textContent = total.toFixed(2) + ' AZN'; }
+            function updateSelectedServicesInfo() {
+                const l = document.documentElement.lang || 'az';
+                const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+                const template = window.pageTranslations[l].selected_services || 'Seçildi: {count} xidmət';
+                document.getElementById('selected-services-info').textContent = template.replace('{count}', count);
+            }
+            function addToCart(service) {
+  const existingItem = cart.find(item => item.id === service.id);
+  if (existingItem) {
+    existingItem.quantity++;
+  } else {
+    cart.push({ ...service, quantity: 1 });
+  }
+  updateCartTotal();
+  updateSelectedServicesInfo();
+}
+            function renderMenu() {
+                let filtered = services;
+                if (activeCategory !== 'all') {
+                    filtered = filtered.filter(item => item.kateqoriya === activeCategory);
+                    if (activeSubCategory !== 'all') {
+                        filtered = filtered.filter(item => item.alt_kateqoriya === activeSubCategory);
+                    }
+                }
+                menuList.innerHTML = '';
+                filtered.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'kiosk-menu-item';
+                    div.innerHTML = `<i class="item-icon ${item.icon || 'fa-solid fa-notes-medical'}"></i>
+                        <div class="item-name">${t('service_' + item.id + '_name')}</div>
+                        <div class="item-desc">${t('service_' + item.id + '_desc')}</div>
+                        <div class="item-price">${item.qiymet.toFixed(2)} AZN</div>
+                        <button class="select-btn">${t('select')}</button>`;
+                    div.querySelector('.select-btn').addEventListener('click', () => addToCart(item));
+                    menuList.appendChild(div);
+                });
+            }
+            function renderSubCategories() { const existingSubContainer = document.getElementById('sub-category-container'); if (existingSubContainer) existingSubContainer.remove(); if (alt_kateqoriyalar[activeCategory]) { const subContainer = document.createElement('div'); subContainer.id = 'sub-category-container'; const mainCategoryElement = Array.from(categoryNav.children).find(child => child.dataset.id === activeCategory); alt_kateqoriyalar[activeCategory].forEach(subCat => { const navItem = document.createElement('div'); navItem.className = 'category-nav-item sub-category-item'; if (subCat.id === activeSubCategory) navItem.classList.add('active'); navItem.textContent = t(subCat.id) || subCat.ad; navItem.addEventListener('click', (e) => { e.stopPropagation(); activeSubCategory = subCat.id; renderCategories(); }); subContainer.appendChild(navItem); }); if (mainCategoryElement) { mainCategoryElement.after(subContainer); } } }
+            function renderCategories() { categoryNav.innerHTML = ''; kateqoriyalar.forEach(cat => { const navItem = document.createElement('div'); navItem.className = 'category-nav-item'; navItem.dataset.id = cat.id; if (cat.id === activeCategory) navItem.classList.add('active'); navItem.textContent = t(cat.id) || cat.ad; navItem.addEventListener('click', () => { activeCategory = cat.id; activeSubCategory = 'all'; renderCategories(); }); categoryNav.appendChild(navItem); }); updateMainTitle(); renderSubCategories(); renderMenu(); }
+            document.getElementById('proceed-btn').addEventListener('click', () => { if (cart.length > 0) { sessionStorage.setItem('servicesCart', JSON.stringify(cart)); window.location.href = 'cart.html'; } else { alert(t('not_selected')); } });
+            renderCategories();
+            function updateMainTitle() {
+                const l = document.documentElement.lang || 'az';
+                document.getElementById('menu-title').textContent = window.pageTranslations[l].services || 'Xidmətlər';
+                document.title = window.pageTranslations[l].page_title || document.title;
+            }
+            // Dil dəyişəndə başlıq və əsas mətnlər yenilənsin
+            document.querySelectorAll('.language-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    setTimeout(() => {
+                        updateMainTitle();
+                        renderCategories();
+                        updateSelectedServicesInfo();
+                    }, 100);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
